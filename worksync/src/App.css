@@ -1,0 +1,36 @@
+/* WorkSync styles - keep imports above global rules */
+@import "./styles/Login.css";
+@import "./styles/AdminLayout.css";
+@import "./styles/AdminSidebar.css";
+@import "./styles/Common.css";
+@import "./styles/AdminDashboard.css";
+@import "./styles/Employees.css";
+@import "./styles/PersonalDetails.css";
+@import "./styles/EmployeeForm.css";
+@import "./styles/EmploymentDetails.css";
+@import "./styles/BankDetails.css";
+@import "./styles/DocumentUpload.css";
+@import "./styles/EmergencyContact.css";
+@import "./styles/EmployeeProfile.css";
+@import "./styles/Jobs.css";
+@import"./styles/ComplaintForm.css";
+@import "./styles/ComplaintView.css";
+@import "./styles/AssignTechnician.css";
+@import "./styles/Attendance.css";
+@import "./styles/Reports.css";
+@import "./styles/Settings.css";
+@import "./styles/AdminGlassTheme.css";
+@import "./styles/CustomerCareSidebar.css";
+@import "./styles/CustomerCareDashboard.css";
+@import "./styles/CustomerFollowups.css";
+
+/* Global reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+}

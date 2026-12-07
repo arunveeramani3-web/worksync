@@ -1,0 +1,16 @@
+.bank-success {
+  color: #16a34a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bank-error {
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.employee-field input.invalid-input {
+  border: 1px solid #dc2626;
+  background: #fff5f5;
+}

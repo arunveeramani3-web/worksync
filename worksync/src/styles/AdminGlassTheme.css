@@ -1,0 +1,323 @@
+/* ==========================================
+   WORKSYNC COMMON ADMIN GLASS THEME
+========================================== */
+
+.admin-layout {
+  --admin-glass: rgba(255, 255, 255, 0.83);
+  --admin-glass-border: rgba(255, 255, 255, 0.45);
+  --admin-glass-blur: 16px;
+  --admin-text: #0f172a;
+  --admin-muted: #475569;
+}
+
+/* ==========================================
+   COMMON OFFICE BACKGROUND
+========================================== */
+
+.admin-layout > .admin-content:not(.executive-dashboard) {
+
+  min-height: 100vh;
+
+  background-image:
+    linear-gradient(
+      120deg,
+      rgba(15, 23, 42, 0.72),
+      rgba(15, 23, 42, 0.38)
+    ),
+    url("../assets/login-bg.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+
+}
+
+/* ==========================================
+   REMOVE SOLID PAGE BACKGROUNDS
+========================================== */
+
+.admin-content:not(.executive-dashboard):is(
+  .employees-page,
+  .employee-page,
+  .jobs-page,
+  .attendance-page,
+  .business-reports,
+  .reports-page,
+  .settings-page
+),
+
+.admin-content:not(.executive-dashboard) > :is(
+  .employees-page,
+  .employee-page,
+  .employee-management,
+  .jobs-page,
+  .jobs-management,
+  .attendance-page,
+  .business-reports,
+  .reports-page,
+  .settings-page
+) {
+  background-color: transparent;
+}
+
+/* ==========================================
+   PAGE HEADINGS
+========================================== */
+
+.admin-content:not(.executive-dashboard) h1 {
+  color: #ffffff;
+
+  text-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.20);
+}
+
+.admin-content:not(.executive-dashboard) h1 + p {
+  color: #e2e8f0;
+}
+
+/* BREADCRUMBS */
+
+.admin-content:not(.executive-dashboard) :is(
+  .breadcrumb,
+  .attendance-breadcrumb,
+  .br-breadcrumb,
+  .st-breadcrumb,
+  .glass-breadcrumb
+) {
+  color: #cbd5e1;
+}
+
+/* ==========================================
+   COMMON FROSTED GLASS PANELS
+========================================== */
+
+.admin-content:not(.executive-dashboard) :is(
+  .glass-surface,
+  .stat-card,
+  .employee-stat-card,
+  .employee-card,
+  .employees-card,
+  .employee-table-card,
+  .employees-table,
+  .employee-list,
+  .job-stat-card,
+  .jobs-stat-card,
+  .jobs-card,
+  .jobs-table-card,
+  .job-queue,
+  .attendance-card,
+  .attendance-stat-card,
+  .attendance-table-card,
+  .attendance-panel,
+  .chart-card,
+  .report-card,
+  .report-panel,
+  .settings-card,
+  .settings-panel,
+  .settings-sidebar,
+  .settings-content,
+  [class$="-card"],
+  [class$="-panel"]
+) {
+
+  background: var(--admin-glass);
+
+  backdrop-filter: blur(var(--admin-glass-blur));
+  -webkit-backdrop-filter: blur(var(--admin-glass-blur));
+
+  border: 1px solid var(--admin-glass-border);
+  border-radius: 12px;
+
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+
+  color: var(--admin-text);
+
+}
+
+/* ==========================================
+   STATISTICS CARD TEXT
+========================================== */
+
+.admin-content:not(.executive-dashboard) :is(
+  .stat-card,
+  .employee-stat-card,
+  .job-stat-card,
+  .jobs-stat-card,
+  .attendance-stat-card,
+  .glass-surface
+) h2 {
+  color: #0f172a;
+}
+
+/* ==========================================
+   TABLE STYLING
+========================================== */
+
+.admin-content:not(.executive-dashboard) table {
+  background: transparent;
+  color: #334155;
+}
+
+.admin-content:not(.executive-dashboard) table th {
+
+  background: rgba(241, 245, 249, 0.85);
+
+  color: #334155;
+
+  border-bottom:
+    1px solid rgba(148, 163, 184, 0.25);
+
+}
+
+.admin-content:not(.executive-dashboard) table td {
+
+  background: transparent;
+
+  border-bottom:
+    1px solid rgba(148, 163, 184, 0.18);
+
+}
+
+.admin-content:not(.executive-dashboard)
+table tbody tr:hover {
+  background: rgba(219, 234, 254, 0.55);
+}
+
+/* ==========================================
+   SEARCH INPUTS AND FILTERS
+========================================== */
+
+.admin-content:not(.executive-dashboard) :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea
+) {
+
+  background-color: rgba(255, 255, 255, 0.80);
+
+  border: 1px solid rgba(148, 163, 184, 0.40);
+
+  color: #0f172a;
+
+}
+
+.admin-content:not(.executive-dashboard)
+input::placeholder {
+  color: #64748b;
+}
+
+.admin-content:not(.executive-dashboard) :is(
+  input,
+  select,
+  textarea
+):focus-visible {
+
+  outline: 2px solid #60a5fa;
+  outline-offset: 1px;
+
+}
+
+/* ==========================================
+   SETTINGS NAVIGATION GLASS EFFECT
+========================================== */
+
+.settings-page :is(
+  .settings-sidebar,
+  .st-sidebar,
+  .st-nav,
+  .glass-settings-nav
+) {
+
+  background: rgba(255, 255, 255, 0.85);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 12px;
+
+}
+
+/* ==========================================
+   OPTIONAL DARK GLASS CARDS
+   Use glass-dark class for profit,
+   attendance score and summary cards.
+========================================== */
+
+.admin-content:not(.executive-dashboard) .glass-dark {
+
+  background: linear-gradient(
+    135deg,
+    rgba(15, 23, 42, 0.92),
+    rgba(30, 41, 59, 0.78)
+  );
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  border-radius: 12px;
+
+  color: #ffffff;
+
+}
+
+.admin-content:not(.executive-dashboard) .glass-dark :is(
+  h2,
+  h3,
+  h4
+) {
+  color: #ffffff;
+}
+
+.admin-content:not(.executive-dashboard) .glass-dark p {
+  color: #cbd5e1;
+}
+
+/* ==========================================
+   MODALS - KEEP FORMS READABLE
+========================================== */
+
+.admin-content:not(.executive-dashboard) :is(
+  dialog,
+  .modal-content,
+  .modal-body,
+  .employee-modal,
+  .complaint-modal
+) {
+
+  background-color: #ffffff;
+  color: #0f172a;
+
+}
+
+/* ==========================================
+   MOBILE RESPONSIVE
+========================================== */
+
+@media (max-width: 800px) {
+
+  .admin-layout {
+    --admin-glass: rgba(255, 255, 255, 0.94);
+    --admin-glass-blur: 8px;
+  }
+
+  .admin-layout > .admin-content:not(.executive-dashboard) {
+    background-attachment: scroll;
+  }
+
+}
+
+/* BROWSER FALLBACK */
+
+@supports not (backdrop-filter: blur(16px)) {
+
+  .admin-layout {
+    --admin-glass: rgba(255, 255, 255, 0.96);
+  }
+
+}
+

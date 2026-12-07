@@ -1,0 +1,1208 @@
+/* ==========================================
+   WORKSYNC EXECUTIVE DASHBOARD
+========================================== */
+
+.executive-dashboard {
+  min-width: 0;
+  min-height: 100vh;
+  background: #f1f4f8;
+  color: #0f172a;
+}
+
+.executive-dashboard *,
+.executive-dashboard *::before,
+.executive-dashboard *::after {
+  box-sizing: border-box;
+}
+
+.executive-dashboard a {
+  text-decoration: none;
+}
+
+.executive-dashboard button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ==========================================
+   DASHBOARD HEADER
+========================================== */
+
+.ad-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 23px;
+}
+
+.ad-breadcrumb {
+  color: #64748b;
+  font-size: 11px;
+  margin-bottom: 9px;
+}
+
+.ad-header h1 {
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  color: #0f172a;
+  margin: 0 0 8px;
+}
+
+.ad-header p {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.ad-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* ==========================================
+   ADMIN PROFILE
+========================================== */
+
+.ad-profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #334155;
+}
+
+.ad-avatar {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #dbeafe;
+  color: #1e40af;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ad-profile-details strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.ad-profile-details span {
+  display: block;
+  font-size: 10px;
+  color: #64748b;
+}
+
+/* ==========================================
+   NOTIFICATION PANEL
+========================================== */
+
+.ad-notification-wrapper {
+  position: relative;
+}
+
+.ad-notification-btn {
+  width: 42px;
+  height: 42px;
+
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #ffffff;
+  color: #475569;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+}
+
+.ad-notification-btn:hover {
+  background: #eaf0f8;
+}
+
+.ad-notification-dot {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  background: #dc2626;
+  border: 2px solid white;
+  border-radius: 50%;
+}
+
+.ad-notification-panel {
+  position: absolute;
+  z-index: 100;
+  top: 53px;
+  right: 0;
+
+  width: 330px;
+  max-width: calc(100vw - 40px);
+
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+
+  box-shadow: 0 15px 40px #0f172a20;
+}
+
+.ad-notification-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ad-notification-header h3 {
+  font-size: 15px;
+}
+
+.ad-notification-header span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.ad-notification-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 15px;
+  color: #334155;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.ad-notification-item:hover {
+  background: #f8fafc;
+}
+
+.ad-notification-item strong {
+  font-size: 12px;
+}
+
+.ad-notification-item p {
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.6;
+  margin-top: 5px;
+}
+
+/* ==========================================
+   EXECUTIVE WELCOME BANNER
+========================================== */
+
+.ad-welcome {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+
+  padding: 27px 30px;
+  margin-bottom: 22px;
+
+  background: linear-gradient(
+    120deg,
+    #111827,
+    #1e293b
+  );
+
+  color: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.ad-welcome-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #94a3b8;
+  margin-bottom: 12px;
+}
+
+.ad-welcome h2 {
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  margin-bottom: 10px;
+}
+
+.ad-welcome-content > p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #cbd5e1;
+}
+
+.ad-welcome-date {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  color: #cbd5e1;
+  font-size: 11px;
+}
+
+.ad-welcome-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 28px;
+
+  border-left: 1px solid #ffffff15;
+  color: #bfdbfe;
+  text-align: center;
+}
+
+.ad-welcome-side span {
+  font-size: 12px;
+  color: #e2e8f0;
+}
+
+.ad-welcome-side small {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+/* ==========================================
+   STATISTICS CARDS
+========================================== */
+
+.ad-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.ad-stat-card {
+  display: block;
+  min-width: 0;
+  padding: 19px;
+
+  background: #ffffff;
+  color: #0f172a;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  transition: border-color 0.2s,
+              box-shadow 0.2s;
+}
+
+.ad-stat-card:hover {
+  border-color: #93b4ec;
+  box-shadow: 0 5px 15px #0f172a08;
+}
+
+.ad-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.ad-stat-top > span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.ad-stat-icon,
+.ad-alert-icon {
+  width: 39px;
+  height: 39px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.ad-stat-icon.blue,
+.ad-alert-icon.blue {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.ad-stat-icon.orange,
+.ad-alert-icon.orange {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.ad-stat-icon.green {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.ad-stat-icon.red,
+.ad-alert-icon.red {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.ad-stat-card h2 {
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-stat-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ad-stat-bottom p {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+.ad-stat-bottom svg {
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   COMMON DASHBOARD PANEL
+========================================== */
+
+.ad-panel {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  padding: 21px;
+}
+
+.ad-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.ad-panel-header h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 7px;
+}
+
+.ad-panel-header p {
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.ad-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ad-text-link:hover {
+  color: #1e40af;
+  text-decoration: underline;
+}
+
+.ad-secondary-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 13px;
+
+  background: #ffffff;
+  color: #334155;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ad-secondary-btn:hover {
+  background: #f1f5f9;
+}
+
+/* ==========================================
+   FINANCIAL OVERVIEW
+========================================== */
+
+.ad-finance-panel {
+  margin-bottom: 22px;
+}
+
+.ad-finance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ad-finance-item {
+  min-width: 0;
+  padding: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+}
+
+.ad-finance-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+  margin-bottom: 17px;
+}
+
+.ad-finance-label svg {
+  color: #2563eb;
+}
+
+.ad-finance-item h2 {
+  font-size: clamp(20px, 1.9vw, 28px);
+  font-weight: 750;
+  letter-spacing: -0.6px;
+  margin-bottom: 9px;
+  overflow-wrap: anywhere;
+}
+
+.ad-finance-item p {
+  font-size: 10px;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.ad-profit {
+  background: #111827;
+  color: #ffffff;
+  border-color: #111827;
+}
+
+.ad-profit .ad-finance-label {
+  color: #cbd5e1;
+}
+
+.ad-profit .ad-finance-label svg {
+  color: #86efac;
+}
+
+.ad-profit p {
+  color: #94a3b8;
+}
+
+/* ==========================================
+   CHARTS SECTION
+========================================== */
+
+.ad-charts-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.ad-attendance-chart {
+  width: 100%;
+  min-width: 0;
+}
+
+.ad-attendance-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex-wrap: wrap;
+
+  gap: 10px;
+  padding-top: 15px;
+  margin-top: 10px;
+
+  border-top: 1px solid #e2e8f0;
+}
+
+.ad-attendance-summary > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.ad-attendance-summary strong {
+  color: #0f172a;
+  font-size: 12px;
+}
+
+.ad-small-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.ad-small-dot.green {
+  background: #16a34a;
+}
+
+.ad-small-dot.red {
+  background: #dc2626;
+}
+
+.ad-small-dot.orange {
+  background: #d97706;
+}
+
+/* JOB STATUS DONUT CHART */
+
+.ad-job-chart-layout {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ad-donut {
+  width: 52%;
+  min-width: 150px;
+  position: relative;
+}
+
+.ad-donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+
+  pointer-events: none;
+}
+
+.ad-donut-center strong {
+  font-size: 26px;
+  color: #0f172a;
+}
+
+.ad-donut-center span {
+  font-size: 10px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.ad-job-legend {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ad-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #475569;
+}
+
+.ad-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.ad-legend-item strong {
+  margin-left: auto;
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.ad-completion-summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-top: 15px;
+  margin-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.ad-completion-summary svg {
+  color: #15803d;
+}
+
+.ad-completion-summary strong {
+  margin-left: auto;
+  color: #15803d;
+  font-size: 15px;
+}
+
+/* ==========================================
+   RECENT JOBS TABLE
+========================================== */
+
+.ad-recent-jobs {
+  margin-bottom: 22px;
+}
+
+.ad-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.ad-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.ad-table th {
+  background: #f8fafc;
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 600;
+  padding: 14px 13px;
+}
+
+.ad-table td {
+  padding: 15px 13px;
+  border-top: 1px solid #edf1f6;
+  font-size: 12px;
+  color: #334155;
+}
+
+.ad-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.ad-table .ad-ticket-id {
+  color: #1e40af;
+  font-weight: 600;
+}
+
+.ad-customer-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ad-customer-avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #e8eef6;
+  color: #1e40af;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+.ad-customer-cell strong {
+  display: block;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.ad-customer-cell span {
+  display: block;
+  font-size: 10px;
+  color: #64748b;
+}
+
+/* PRIORITY */
+
+.ad-priority {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ad-priority.high {
+  color: #b91c1c;
+}
+
+.ad-priority.medium {
+  color: #b45309;
+}
+
+.ad-priority.low {
+  color: #15803d;
+}
+
+/* JOB STATUS */
+
+.ad-job-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 6px 10px;
+
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.ad-job-status > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ad-job-status.completed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.ad-job-status.in-progress {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.ad-job-status.unassigned {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+/* ==========================================
+   BOTTOM DASHBOARD GRID
+========================================== */
+
+.ad-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.ad-muted-icon {
+  color: #94a3b8;
+}
+
+/* MANAGEMENT ALERTS */
+
+.ad-alert-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ad-alert-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 0;
+  color: #334155;
+  border-bottom: 1px solid #edf1f6;
+}
+
+.ad-alert-row:first-child {
+  padding-top: 5px;
+}
+
+.ad-alert-row:last-child {
+  border-bottom: none;
+  padding-bottom: 5px;
+}
+
+.ad-alert-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.ad-alert-content strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 7px;
+}
+
+.ad-alert-content p {
+  font-size: 11px;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+.ad-alert-row > svg {
+  color: #94a3b8;
+}
+
+.ad-alert-row:hover strong {
+  color: #2563eb;
+}
+
+/* ==========================================
+   QUICK ACCESS
+========================================== */
+
+.ad-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ad-quick-card {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  min-width: 0;
+  padding: 15px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #334155;
+
+  transition: background 0.2s,
+              border-color 0.2s;
+}
+
+.ad-quick-card:hover {
+  background: #f8fafc;
+  border-color: #93b4ec;
+}
+
+.ad-quick-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 35px;
+  height: 35px;
+
+  background: #eff6ff;
+  color: #2563eb;
+
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.ad-quick-card strong {
+  font-size: 12px;
+  color: #0f172a;
+  margin-bottom: 7px;
+}
+
+.ad-quick-card > span {
+  font-size: 10px;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.ad-quick-arrow {
+  position: absolute;
+  right: 13px;
+  top: 15px;
+  color: #94a3b8;
+}
+
+/* ==========================================
+   DASHBOARD FOOTER
+========================================== */
+
+.ad-dashboard-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  padding: 23px 0 8px;
+
+  font-size: 10px;
+  color: #64748b;
+}
+
+/* ACCESSIBILITY */
+
+.executive-dashboard a:focus-visible,
+.executive-dashboard button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   RESPONSIVE LAYOUT
+========================================== */
+
+@media (max-width: 1250px) {
+
+  .ad-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ad-job-chart-layout {
+    flex-direction: column;
+  }
+
+  .ad-donut {
+    width: 100%;
+  }
+
+  .ad-job-legend {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+}
+
+@media (max-width: 1000px) {
+
+  .ad-charts-grid,
+  .ad-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ad-finance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ad-job-chart-layout {
+    flex-direction: row;
+  }
+
+  .ad-donut {
+    width: 50%;
+  }
+
+  .ad-job-legend {
+    flex-direction: column;
+  }
+
+  .ad-welcome-side {
+    display: none;
+  }
+
+  .ad-profile-details {
+    display: none;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .ad-header {
+    flex-wrap: wrap;
+  }
+
+  .ad-header h1 {
+    font-size: 23px;
+  }
+
+  .ad-welcome {
+    padding: 22px;
+  }
+
+  .ad-welcome h2 {
+    font-size: 23px;
+  }
+
+  .ad-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ad-panel {
+    padding: 16px;
+  }
+
+  .ad-panel-header {
+    flex-wrap: wrap;
+  }
+
+  .ad-quick-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ad-job-chart-layout {
+    flex-direction: column;
+  }
+
+  .ad-donut {
+    width: 100%;
+  }
+
+  .ad-notification-panel {
+    left: 0;
+    right: auto;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .executive-dashboard * {
+    transition: none !important;
+  }
+
+}
+
+/* ==========================================
+   FULL DASHBOARD IMAGE BLENDING
+========================================== */
+
+.admin-content.executive-dashboard {
+  background-image:
+    linear-gradient(
+      120deg,
+      rgba(15, 23, 42, 0.72),
+      rgba(15, 23, 42, 0.38)
+    ),
+    url("../assets/login-bg.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* DASHBOARD HEADER */
+
+.executive-dashboard .ad-header h1 {
+  color: #ffffff;
+}
+
+.executive-dashboard .ad-header p,
+.executive-dashboard .ad-breadcrumb {
+  color: #e2e8f0;
+}
+
+.executive-dashboard .ad-profile {
+  color: #ffffff;
+}
+
+.executive-dashboard .ad-profile-details span {
+  color: #cbd5e1;
+}
+
+/* GLASS EFFECT CARDS */
+
+.executive-dashboard .ad-stat-card,
+.executive-dashboard .ad-panel {
+  background: rgba(255, 255, 255, 0.90);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  border: 1px solid rgba(255, 255, 255, 0.45);
+
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* WELCOME BANNER */
+
+.executive-dashboard .ad-welcome {
+  background: linear-gradient(
+    120deg,
+    rgba(15, 23, 42, 0.88),
+    rgba(30, 64, 175, 0.35)
+  );
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  border: 1px solid rgba(255, 255, 255, 0.20);
+}
+
+/* FINANCIAL CARDS */
+
+.executive-dashboard .ad-finance-item {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.executive-dashboard .ad-profit {
+  background: rgba(15, 23, 42, 0.94);
+  color: white;
+}
+
+/* TABLE DESIGN */
+
+.executive-dashboard .ad-table-wrapper {
+  background: rgba(255, 255, 255, 0.50);
+}
+
+.executive-dashboard .ad-table th {
+  background: rgba(241, 245, 249, 0.85);
+}
+
+.executive-dashboard .ad-table tbody tr:hover {
+  background: rgba(219, 234, 254, 0.65);
+}
+
+/* QUICK ACCESS */
+
+.executive-dashboard .ad-quick-card {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.executive-dashboard .ad-quick-card:hover {
+  background: rgba(255, 255, 255, 0.90);
+}
+
+/* NOTIFICATION BUTTON */
+
+.executive-dashboard .ad-notification-btn {
+  background: rgba(255, 255, 255, 0.90);
+}
+
+/* FOOTER */
+
+.executive-dashboard .ad-dashboard-footer {
+  color: #e2e8f0;
+}
+
+/* MOBILE BACKGROUND */
+
+@media (max-width: 800px) {
+  .admin-content.executive-dashboard {
+    background-attachment: scroll;
+  }
+}

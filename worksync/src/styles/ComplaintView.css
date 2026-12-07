@@ -1,0 +1,238 @@
+
+/* COMPLAINT VIEW OVERLAY */
+
+.complaint-view-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+/* MODAL */
+
+.complaint-view-modal {
+  width: 900px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+/* HEADER */
+
+.complaint-view-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 25px 30px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.complaint-view-header h2 {
+  font-size: 24px;
+  color: #0f172a;
+  margin-bottom: 7px;
+}
+
+.complaint-view-header p {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.complaint-view-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #dc2626;
+  cursor: pointer;
+}
+
+.complaint-view-close:hover {
+  background: #fecaca;
+}
+
+/* TICKET SUMMARY */
+
+.complaint-view-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 22px;
+  margin: 25px 30px;
+}
+
+.complaint-view-summary > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.complaint-view-summary span {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.complaint-view-summary strong {
+  font-size: 14px;
+  color: #0f172a;
+}
+
+/* PRIORITY COLORS */
+
+.view-priority.low {
+  color: #16a34a;
+}
+
+.view-priority.medium {
+  color: #d97706;
+}
+
+.view-priority.high {
+  color: #ea580c;
+}
+
+.view-priority.emergency {
+  color: #dc2626;
+}
+
+/* INFORMATION SECTIONS */
+
+.complaint-view-section {
+  margin: 0 30px;
+  padding: 25px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.complaint-view-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+  color: #0f172a;
+  margin-bottom: 24px;
+}
+
+.complaint-view-section h3 svg {
+  color: #2563eb;
+}
+
+/* DETAILS GRID */
+
+.complaint-view-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.complaint-view-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.complaint-view-field span {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.complaint-view-field strong {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+}
+
+.view-full-width {
+  grid-column: 1 / -1;
+}
+
+/* DESCRIPTION */
+
+.complaint-description-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 18px;
+  font-size: 14px;
+  color: #334155;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* FOOTER */
+
+.complaint-view-footer {
+  position: sticky;
+  bottom: 0;
+  background: #ffffff;
+  display: flex;
+  justify-content: flex-end;
+  padding: 20px 30px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.complaint-view-footer button {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 30px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.complaint-view-footer button:hover {
+  background: #1d4ed8;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+
+  .complaint-view-overlay {
+    padding: 12px;
+  }
+
+  .complaint-view-summary {
+    grid-template-columns: repeat(2, 1fr);
+    margin: 20px;
+  }
+
+  .complaint-view-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .complaint-view-section {
+    margin: 0 20px;
+  }
+
+  .complaint-view-header {
+    padding: 20px;
+  }
+
+  .complaint-view-header h2 {
+    font-size: 20px;
+  }
+
+}

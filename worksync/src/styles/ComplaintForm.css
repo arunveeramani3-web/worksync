@@ -1,0 +1,290 @@
+
+/* COMPLAINT REGISTRATION FORM */
+
+.complaint-form-card {
+  background: #ffffff;
+  padding: 30px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+/* FORM HEADER */
+
+.complaint-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.complaint-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.complaint-header-icon {
+  width: 58px;
+  height: 58px;
+  background: #dbeafe;
+  color: #2563eb;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.complaint-form-header h2 {
+  font-size: 24px;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.complaint-form-header p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0;
+}
+
+.complaint-close-btn {
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+}
+
+.complaint-close-btn:hover {
+  background: #fecaca;
+}
+
+/* FORM SECTIONS */
+
+.complaint-section {
+  padding: 30px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.complaint-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #2563eb;
+  margin-bottom: 25px;
+}
+
+.complaint-section-heading h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+/* FORM GRID */
+
+.complaint-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.complaint-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.complaint-field.full-width {
+  grid-column: 1 / -1;
+}
+
+.complaint-field label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.complaint-field input,
+.complaint-field select,
+.complaint-field textarea {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s;
+}
+
+.complaint-field input:focus,
+.complaint-field select:focus,
+.complaint-field textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.complaint-field textarea {
+  resize: vertical;
+}
+
+.complaint-field input::placeholder,
+.complaint-field textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* COMPLAINT SOURCE */
+
+.complaint-source-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+  padding: 18px;
+  color: #2563eb;
+  margin-bottom: 25px;
+}
+
+.complaint-source-box span {
+  color: #475569;
+  font-size: 14px;
+}
+
+.complaint-source-box strong {
+  margin-left: auto;
+  font-size: 14px;
+}
+
+/* ASSIGNMENT OPTIONS */
+
+.assignment-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.assignment-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1px solid #cbd5e1;
+  padding: 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.assignment-option:hover {
+  border-color: #2563eb;
+}
+
+.assignment-option.selected {
+  background: #eff6ff;
+  border-color: #2563eb;
+}
+
+.assignment-option input {
+  margin-top: 3px;
+  accent-color: #2563eb;
+}
+
+.assignment-option strong {
+  display: block;
+  font-size: 14px;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.assignment-option small {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.assignment-info {
+  background: #eff6ff;
+  color: #1e40af;
+  padding: 15px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* FORM BUTTONS */
+
+.complaint-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  padding-top: 25px;
+}
+
+.complaint-cancel-btn {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 13px 25px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.complaint-submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 13px 25px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.complaint-submit-btn:hover {
+  background: #1d4ed8;
+}
+
+.complaint-cancel-btn:hover {
+  background: #e2e8f0;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1000px) {
+  .assignment-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .complaint-form-card {
+    padding: 18px;
+  }
+
+  .complaint-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .complaint-form-header h2 {
+    font-size: 19px;
+  }
+
+  .complaint-form-actions {
+    flex-wrap: wrap;
+  }
+}

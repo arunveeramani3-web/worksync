@@ -1,0 +1,140 @@
+/* =========================
+   DOCUMENT UPLOAD
+========================= */
+
+.document-upload h3 {
+  font-size: 22px;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+
+.document-upload > p {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.document-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.document-card {
+  background: #f8fafc;
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 25px;
+  text-align: center;
+  transition: 0.3s;
+}
+
+.document-card:hover {
+  border-color: #2563eb;
+  background: #f8fbff;
+}
+
+.document-card h4 {
+  font-size: 16px;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.document-required {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.document-empty,
+.uploaded-document {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.document-upload-btn {
+  background: #eff6ff;
+  color: #2563eb;
+  padding: 10px 20px;
+  border: 1px solid #bfdbfe;
+  border-radius: 7px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.document-upload-btn:hover {
+  background: #dbeafe;
+}
+
+.document-empty small {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+
+/* DOCUMENT PREVIEW */
+
+.document-preview {
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  background: white;
+  border-radius: 8px;
+}
+
+.uploaded-document p {
+  font-size: 13px;
+  color: #334155;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.upload-success {
+  color: #15803d;
+  background: #dcfce7;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+
+/* DOCUMENT ACTIONS */
+
+.document-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.document-view-btn,
+.document-remove-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.document-view-btn {
+  background: #2563eb;
+  color: white;
+}
+
+.document-remove-btn {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.document-remove-btn:hover {
+  background: #fecaca;
+}
+
+@media (max-width: 900px) {
+  .document-grid {
+    grid-template-columns: 1fr;
+  }
+}

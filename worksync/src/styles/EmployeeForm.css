@@ -1,0 +1,258 @@
+/* EMPLOYEE FORM */
+
+.employee-form-card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 25px;
+}
+
+.employee-form-card h3 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 25px;
+}
+
+.employee-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.employee-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.employee-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.employee-field input,
+.employee-field select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+  color: #334155;
+  font-size: 14px;
+}
+
+.employee-field input:focus,
+.employee-field select:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.employee-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.save-employee-btn {
+  background: #2563eb;
+  color: white;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.cancel-employee-btn {
+  background: #f1f5f9;
+  color: #334155;
+  padding: 12px 22px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.save-employee-btn:hover {
+  background: #1d4ed8;
+}
+
+/* ADDRESS FIELD */
+
+.employee-field textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.employee-field textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+/* =========================
+   EMPLOYEE ONBOARDING
+========================= */
+
+.onboarding-form {
+  background: #ffffff;
+  padding: 30px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.onboarding-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.onboarding-header h2 {
+  font-size: 24px;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.onboarding-header p {
+  margin: 0;
+  color: #64748b;
+}
+
+.onboarding-close {
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* REGISTRATION STEPS */
+
+.registration-steps {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 25px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.registration-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.step-number {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.active-step .step-number {
+  background: #2563eb;
+  color: white;
+  box-shadow: 0 0 0 5px #dbeafe;
+}
+
+.active-step {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+/* REGISTRATION CONTENT */
+
+.registration-content {
+  padding: 30px 0;
+  min-height: 250px;
+}
+
+.registration-content h3 {
+  font-size: 21px;
+  color: #0f172a;
+  margin-bottom: 25px;
+}
+
+/* PREVIOUS AND NEXT BUTTONS */
+
+.registration-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 25px;
+  border-top: 1px solid #e2e8f0;
+  gap: 15px;
+}
+
+.registration-actions span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.previous-btn,
+.next-btn {
+  padding: 12px 28px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.previous-btn {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.next-btn {
+  background: #2563eb;
+  color: white;
+}
+
+.next-btn:hover {
+  background: #1d4ed8;
+}
+
+.registration-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+  .registration-steps {
+    flex-wrap: wrap;
+  }
+
+  .registration-step {
+    min-width: 100px;
+  }
+
+  .onboarding-form {
+    padding: 20px;
+  }
+}

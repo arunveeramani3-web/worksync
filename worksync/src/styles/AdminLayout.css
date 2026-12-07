@@ -1,0 +1,36 @@
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f1f5f9;
+}
+
+.admin-content {
+  margin-left: 250px;
+  padding: 40px;
+  width: calc(100% - 250px);
+  min-height: 100vh;
+}
+
+.admin-content h1 {
+  color: #0f172a;
+  font-size: 28px;
+  margin-bottom: 15px;
+}
+
+.admin-content p {
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+.admin-content h3 {
+  color: #334155;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .admin-content {
+    margin-left: 200px;
+    width: calc(100% - 200px);
+    padding: 20px;
+  }
+}

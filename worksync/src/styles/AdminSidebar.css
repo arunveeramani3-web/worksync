@@ -1,0 +1,362 @@
+/* ==========================================
+   WORKSYNC PREMIUM GLASS SIDEBAR
+========================================== */
+
+.admin-sidebar {
+  width: 250px;
+  height: 100vh;
+  height: 100dvh;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 25px 18px;
+  box-sizing: border-box;
+
+  /* OFFICE IMAGE BLENDING */
+
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(15, 23, 42, 0.78),
+      rgba(15, 23, 42, 0.70)
+    ),
+    url("../assets/login-bg.png");
+
+  background-color: #0f172a;
+  background-size: cover;
+  background-position: left center;
+  background-repeat: no-repeat;
+
+  color: #ffffff;
+
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+
+  box-shadow: 5px 0 25px rgba(0, 0, 0, 0.15);
+}
+
+/* ==========================================
+   WORKSYNC BRAND
+========================================== */
+
+.admin-sidebar .sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin-bottom: 35px;
+  flex-shrink: 0;
+}
+
+/* WORKSYNC LOGO */
+
+.admin-sidebar .sidebar-logo {
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(
+    135deg,
+    #3b82f6,
+    #1d4ed8
+  );
+
+  color: #ffffff;
+
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  border-radius: 9px;
+
+  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.30);
+
+  font-size: 22px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+/* BRAND NAME */
+
+.admin-sidebar .sidebar-brand h2 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* ==========================================
+   MAIN MENU TITLE
+========================================== */
+
+.admin-sidebar .sidebar-title {
+  color: #a7b5c8;
+
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+
+  margin-bottom: 20px;
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   SIDEBAR NAVIGATION
+========================================== */
+
+.admin-sidebar ul {
+  list-style: none;
+
+  padding: 0;
+  margin: 0;
+
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.admin-sidebar li {
+  padding: 0;
+  margin-bottom: 8px;
+  list-style: none;
+}
+
+/* MENU LINKS */
+
+.admin-sidebar li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 14px;
+
+  color: #e2e8f0;
+  text-decoration: none;
+
+  font-size: 14px;
+  font-weight: 400;
+
+  background: transparent;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* MENU ICONS */
+
+.admin-sidebar li a svg {
+  flex-shrink: 0;
+  color: #cbd5e1;
+
+  transition: color 0.25s ease;
+}
+
+/* ==========================================
+   FROSTED GLASS HOVER EFFECT
+========================================== */
+
+.admin-sidebar li a:hover {
+  background: rgba(255, 255, 255, 0.10);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  border-color: rgba(255, 255, 255, 0.15);
+
+  color: #ffffff;
+}
+
+.admin-sidebar li a:hover svg {
+  color: #ffffff;
+}
+
+/* ==========================================
+   ACTIVE MENU - BLUE GLASS EFFECT
+========================================== */
+
+.admin-sidebar li a.active,
+.admin-sidebar li a[aria-current="page"] {
+
+  background: linear-gradient(
+    135deg,
+    rgba(37, 99, 235, 0.75),
+    rgba(59, 130, 246, 0.35)
+  );
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  border: 1px solid rgba(147, 197, 253, 0.45);
+
+  border-radius: 9px;
+
+  color: #ffffff;
+  font-weight: 500;
+
+  box-shadow:
+    0 4px 15px rgba(37, 99, 235, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* ACTIVE MENU ICON */
+
+.admin-sidebar li a.active svg,
+.admin-sidebar li a[aria-current="page"] svg {
+  color: #ffffff;
+}
+
+/* ==========================================
+   LOGOUT BUTTON
+========================================== */
+
+.admin-sidebar li a.logout-link {
+  color: #fca5a5;
+  margin-top: 20px;
+}
+
+.admin-sidebar li a.logout-link svg {
+  color: #fca5a5;
+}
+
+.admin-sidebar li a.logout-link:hover {
+
+  background: rgba(239, 68, 68, 0.15);
+
+  border: 1px solid rgba(248, 113, 113, 0.25);
+
+  color: #fecaca;
+}
+
+/* ==========================================
+   SIDEBAR FOOTER
+========================================== */
+
+.admin-sidebar .sidebar-bottom {
+
+  margin-top: auto;
+  padding: 15px 5px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.20);
+
+  color: #cbd5e1;
+
+  font-size: 12px;
+  line-height: 1.8;
+
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   CUSTOM SCROLLBAR
+========================================== */
+
+.admin-sidebar ul::-webkit-scrollbar {
+  width: 4px;
+}
+
+.admin-sidebar ul::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-sidebar ul::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.20);
+  border-radius: 10px;
+}
+
+.admin-sidebar ul::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* ==========================================
+   KEYBOARD ACCESSIBILITY
+========================================== */
+
+.admin-sidebar li a:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: -2px;
+}
+
+/* ==========================================
+   SMALL LAPTOP SCREEN
+========================================== */
+
+@media (max-height: 750px) {
+
+  .admin-sidebar {
+    padding-top: 22px;
+    padding-bottom: 18px;
+  }
+
+  .admin-sidebar .sidebar-brand {
+    margin-bottom: 28px;
+  }
+
+  .admin-sidebar .sidebar-title {
+    margin-bottom: 16px;
+  }
+
+  .admin-sidebar li {
+    margin-bottom: 6px;
+  }
+
+  .admin-sidebar li a {
+    padding: 12px 14px;
+  }
+
+  .admin-sidebar li a.logout-link {
+    margin-top: 15px;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE SIDEBAR
+========================================== */
+
+@media (max-width: 768px) {
+
+  .admin-sidebar {
+    width: 200px;
+    padding: 20px 12px;
+  }
+
+  .admin-sidebar .sidebar-brand {
+    gap: 8px;
+  }
+
+  .admin-sidebar .sidebar-brand h2 {
+    font-size: 20px;
+  }
+
+  .admin-sidebar li a {
+    font-size: 12px;
+    gap: 10px;
+  }
+
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar li a,
+  .admin-sidebar li a svg {
+    transition: none;
+  }
+}

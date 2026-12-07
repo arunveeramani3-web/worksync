@@ -1,0 +1,356 @@
+/* ==========================================
+   WORKSYNC CUSTOMER FOLLOW-UPS
+========================================== */
+
+.fu-page {
+  width: 100%;
+  min-width: 0;
+  color: #0f172a;
+}
+
+/* HEADER */
+
+.fu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.fu-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin-bottom: 12px;
+}
+
+.fu-heading svg {
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.fu-heading h2 {
+  color: #0f172a;
+  font-size: 21px;
+}
+
+.fu-header .cc-description {
+  margin-bottom: 0;
+}
+
+.fu-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ==========================================
+   GLASS STATISTICS CARDS
+========================================== */
+
+.fu-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 18px;
+  margin-bottom: 23px;
+}
+
+.fu-stat-selected {
+  border-color: #60a5fa;
+
+  box-shadow:
+    0 0 0 2px rgba(37, 99, 235, 0.16),
+    0 8px 20px rgba(0, 0, 0, 0.10);
+}
+
+/* ==========================================
+   CUSTOMER RETENTION
+========================================== */
+
+.fu-retention-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 18px;
+}
+
+.fu-retention-card {
+  min-width: 0;
+}
+
+.fu-retention-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 15px;
+}
+
+.fu-retention-heading strong {
+  background: #dbeafe;
+
+  color: #1d4ed8;
+
+  min-width: 48px;
+  min-height: 48px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 10px;
+
+  font-size: 23px;
+  flex-shrink: 0;
+}
+
+.fu-empty {
+  background: rgba(255, 255, 255, 0.55);
+
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+
+  padding: 20px;
+
+  text-align: center;
+
+  font-size: 13px;
+
+  color: #64748b;
+}
+
+/* ==========================================
+   FILTERS
+========================================== */
+
+.fu-filters {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr) 190px auto;
+
+  gap: 12px;
+
+  margin-bottom: 20px;
+}
+
+.fu-record-count {
+  font-size: 12px;
+  font-weight: 600;
+
+  color: #1d4ed8;
+
+  background: #dbeafe;
+
+  border-radius: 7px;
+
+  padding: 9px 12px;
+}
+
+/* ==========================================
+   FOLLOW-UP TABLE
+========================================== */
+
+.fu-table {
+  min-width: 1150px;
+}
+
+.fu-table td {
+  vertical-align: middle;
+}
+
+.fu-row-actions {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+}
+
+/* ==========================================
+   STATUS LABELS
+========================================== */
+
+.fu-status {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 7px 11px;
+
+  border-radius: 6px;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+.fu-pending {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.fu-missed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.fu-completed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+/* RECORD CALL BUTTON */
+
+.fu-complete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  padding: 9px 12px;
+
+  background: #dcfce7;
+
+  border: 1px solid #bbf7d0;
+  border-radius: 7px;
+
+  color: #15803d;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.fu-complete-btn:hover {
+  background: #bbf7d0;
+}
+
+.fu-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   SUCCESS MESSAGE
+========================================== */
+
+.fu-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 15px 18px;
+
+  margin-bottom: 20px;
+
+  background: #f0fdf4;
+
+  border: 1px solid #bbf7d0;
+  border-radius: 9px;
+
+  color: #166534;
+
+  font-size: 13px;
+}
+
+/* ==========================================
+   MODAL ERROR MESSAGE
+========================================== */
+
+.fu-error {
+  padding: 13px;
+
+  margin-bottom: 18px;
+
+  background: #fef2f2;
+
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+
+  color: #b91c1c;
+
+  font-size: 13px;
+}
+
+/* INFORMATION MESSAGE */
+
+.fu-info {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 12px;
+
+  padding: 17px;
+
+  margin-top: 23px;
+
+  background: #eff6ff;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+
+  color: #1e40af;
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.fu-info svg {
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1200px) {
+
+  .fu-stats {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 1000px) {
+
+  .fu-retention-grid {
+    grid-template-columns: 1fr;
+
+    gap: 0;
+  }
+
+  .fu-filters {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+@media (max-width: 500px) {
+
+  .fu-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .fu-heading h2 {
+    font-size: 18px;
+  }
+
+  .fu-header-actions {
+    width: 100%;
+  }
+
+  .fu-header-actions button {
+    flex: 1 1 100%;
+  }
+
+}

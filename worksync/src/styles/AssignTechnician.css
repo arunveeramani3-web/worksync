@@ -1,0 +1,462 @@
+
+/* ASSIGN TECHNICIAN OVERLAY */
+
+.assign-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+/* MODAL */
+
+.assign-modal {
+  width: 900px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+/* HEADER */
+
+.assign-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 25px 30px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.assign-header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.assign-header-icon {
+  width: 55px;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #dbeafe;
+  color: #2563eb;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.assign-header h2 {
+  font-size: 23px;
+  color: #0f172a;
+  margin-bottom: 7px;
+}
+
+.assign-header p {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.assign-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #dc2626;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.assign-close-btn:hover {
+  background: #fecaca;
+}
+
+/* COMPLAINT SUMMARY */
+
+.assign-complaint-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+  padding: 25px;
+  margin: 25px 30px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.assign-complaint-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.assign-complaint-summary span {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.assign-complaint-summary strong {
+  font-size: 14px;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+/* TECHNICIAN LIST HEADER */
+
+.assign-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 30px 30px 20px;
+}
+
+.assign-list-header h3 {
+  font-size: 19px;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.assign-list-header p {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.recommended-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 11px 15px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.recommended-btn:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+.recommended-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* SHOW ALL */
+
+.assign-show-all {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 30px 20px;
+  font-size: 14px;
+  color: #475569;
+  cursor: pointer;
+}
+
+.assign-show-all input {
+  accent-color: #2563eb;
+}
+
+/* TECHNICIAN LIST */
+
+.assign-technician-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 0 30px 30px;
+}
+
+/* TECHNICIAN CARD */
+
+.assign-technician-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.assign-technician-card:hover:not(.unavailable) {
+  border-color: #2563eb;
+  background: #f8fafc;
+}
+
+.assign-technician-card.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+  box-shadow: 0 0 0 1px #2563eb;
+}
+
+.assign-technician-card.unavailable {
+  background: #f8fafc;
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.assign-technician-card > input {
+  margin-top: 18px;
+  accent-color: #2563eb;
+}
+
+/* AVATAR */
+
+.assign-avatar {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  background: #dbeafe;
+  color: #2563eb;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* TECHNICIAN DETAILS */
+
+.assign-tech-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.assign-tech-details h4 {
+  font-size: 17px;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.assign-tech-details p {
+  font-size: 14px;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.assign-tech-details small {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.assign-tech-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.assign-tech-meta span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* MATCH TAGS */
+
+.assign-match-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.assign-match-tags span {
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.match-success {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.match-error {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* AVAILABILITY */
+
+.assign-tech-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.tech-available,
+.tech-unavailable {
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tech-available {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.tech-unavailable {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.recommended-label {
+  color: #2563eb;
+  background: #dbeafe;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+/* EMPTY STATE */
+
+.assign-empty-state {
+  text-align: center;
+  padding: 45px 20px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+}
+
+.assign-empty-state svg {
+  color: #94a3b8;
+  margin-bottom: 15px;
+}
+
+.assign-empty-state h3 {
+  font-size: 18px;
+  color: #334155;
+  margin-bottom: 10px;
+}
+
+.assign-empty-state p {
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.7;
+}
+
+/* FOOTER */
+
+.assign-footer {
+  position: sticky;
+  bottom: 0;
+  background: #ffffff;
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  padding: 22px 30px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.assign-cancel-btn {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  padding: 12px 25px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.assign-confirm-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.assign-confirm-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.assign-confirm-btn:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+
+  .assign-overlay {
+    padding: 12px;
+  }
+
+  .assign-header {
+    padding: 18px;
+  }
+
+  .assign-header h2 {
+    font-size: 18px;
+  }
+
+  .assign-complaint-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 20px;
+    padding: 18px;
+  }
+
+  .assign-list-header {
+    flex-wrap: wrap;
+    margin: 20px;
+  }
+
+  .assign-show-all {
+    margin: 0 20px 20px;
+  }
+
+  .assign-technician-list {
+    padding: 0 20px 20px;
+  }
+
+  .assign-technician-card {
+    flex-wrap: wrap;
+    padding: 15px;
+  }
+
+  .assign-tech-status {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .assign-footer {
+    padding: 18px;
+    flex-wrap: wrap;
+  }
+
+}

@@ -1,0 +1,37 @@
+/* =========================
+   EMERGENCY CONTACT
+========================= */
+
+.emergency-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #2563eb;
+  margin-bottom: 12px;
+}
+
+.emergency-heading h3 {
+  font-size: 22px;
+  color: #0f172a;
+  margin: 0;
+}
+
+.emergency-contact > p {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.emergency-contact textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.emergency-contact textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+}
