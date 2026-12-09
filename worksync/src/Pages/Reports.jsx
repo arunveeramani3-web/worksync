@@ -92,69 +92,9 @@ const REPORTS = [
   }
 ];
 
-const EMPLOYEES = [
-  { id: "EMP-001", name: "Kumar", department: "Network" },
-  { id: "EMP-002", name: "Ravi", department: "Hardware" },
-  { id: "EMP-003", name: "Prakash", department: "Software" },
-  { id: "EMP-004", name: "Vijay", department: "Electrical" },
-  { id: "EMP-005", name: "Suresh", department: "Network" },
-  { id: "EMP-006", name: "Rajesh", department: "Hardware" },
-  { id: "EMP-007", name: "Dinesh", department: "Network" },
-  { id: "EMP-008", name: "Santhosh", department: "Hardware" }
-];
+const EMPLOYEES = [];
 
-const SERVICE_TYPES = [
-  {
-    area: "Gandhipuram",
-    pincode: "641012",
-    category: "Network Failure",
-    department: "Network",
-    equipment: "LAN Cable",
-    purpose: "Network connection replacement",
-    unitPrice: 250,
-    opportunity: "Explore monthly network maintenance packages."
-  },
-  {
-    area: "Peelamedu",
-    pincode: "641004",
-    category: "CCTV Service",
-    department: "Hardware",
-    equipment: "CCTV Cable",
-    purpose: "Camera installation and repair",
-    unitPrice: 450,
-    opportunity: "Explore CCTV installation and maintenance contracts."
-  },
-  {
-    area: "Saravanampatti",
-    pincode: "641035",
-    category: "Software Issue",
-    department: "Software",
-    equipment: "Software License",
-    purpose: "System maintenance",
-    unitPrice: 600,
-    opportunity: "Explore recurring IT support packages."
-  },
-  {
-    area: "Singanallur",
-    pincode: "641005",
-    category: "Electrical Issue",
-    department: "Electrical",
-    equipment: "Power Adapter",
-    purpose: "Electrical component replacement",
-    unitPrice: 350,
-    opportunity: "Explore preventive electrical maintenance."
-  },
-  {
-    area: "RS Puram",
-    pincode: "641002",
-    category: "Hardware Issue",
-    department: "Hardware",
-    equipment: "SSD",
-    purpose: "System hardware replacement",
-    unitPrice: 1800,
-    opportunity: "Explore computer repair and upgrade packages."
-  }
-];
+const SERVICE_TYPES = [];
 
 // ==========================================
 // DATE AND NUMBER UTILITIES
@@ -177,7 +117,6 @@ function addDays(value, days) {
 }
 
 const TODAY = dateKey();
-const DEMO_START = addDays(TODAY, -364);
 
 function formatDate(value) {
   if (!value) return "—";
@@ -309,219 +248,20 @@ function rangeLabel(range) {
 }
 
 function coverageMessage(range) {
-  if (!range) return "Select a valid date range.";
-
-  if (range.to < DEMO_START) {
-    return "No demo records available for this period.";
-  }
-
-  if (range.from < DEMO_START) {
-    return `Partial demo data from ${formatDate(DEMO_START)}.`;
-  }
-
-  return "";
+  return range ? "No records available for this period." : "Select a valid date range.";
 }
 
 // ==========================================
-// GENERATE DUMMY BUSINESS RECORDS
-// Later replace with Spring Boot API data
+// REPORT RECORDS
 // ==========================================
 
-function createDemoData() {
-  const jobs = [];
-  const expenses = [];
-  const attendance = [];
-  const operatingCosts = [];
-  const customerMap = new Map();
-  const previousComplaints = new Map();
-
-  for (let day = 0; day < 365; day++) {
-    const date = addDays(DEMO_START, day);
-    const jobCount = 5 + ((day * 7) % 8);
-
-    // Sample daily operating expenses
-
-    operatingCosts.push({
-      date,
-      salary: 3200,
-      rent: 600,
-      administration: 250
-    });
-
-    // Sample employee attendance
-
-    EMPLOYEES.forEach((employee, index) => {
-      const value = (day * 3 + index * 7) % 20;
-
-      const status =
-        value === 0
-          ? "On Leave"
-          : value === 1
-          ? "Absent"
-          : value < 5
-          ? "Late"
-          : "Present";
-
-      const worked =
-        status === "Absent" || status === "On Leave"
-          ? 0
-          : status === "Late"
-          ? 450 + ((day + index) % 30)
-          : 480 + ((day + index) % 4) * 15;
-
-      attendance.push({
-        employeeId: employee.id,
-        name: employee.name,
-        department: employee.department,
-        date,
-        status,
-        workedMinutes: worked,
-        overtime: Math.max(0, worked - 480)
-      });
-    });
-
-    // Sample service jobs
-
-    for (let index = 0; index < jobCount; index++) {
-      const customerCount = Math.min(
-        420,
-        30 + Math.floor(day * 1.2)
-      );
-
-      const customerNumber =
-        (day * 11 + index * 17) % customerCount + 1;
-
-      const customerId =
-        `CUS-${String(customerNumber).padStart(4, "0")}`;
-
-      const customerName = `Customer ${customerNumber}`;
-
-      const service =
-        SERVICE_TYPES[customerNumber % SERVICE_TYPES.length];
-
-      const technicians = EMPLOYEES.filter(
-        (employee) =>
-          employee.department === service.department
-      );
-
-      const technician =
-        technicians[(day + index) % technicians.length];
-
-      const ticketId = `WS-${1001 + jobs.length}`;
-
-      const progress = (day + index * 3) % 12;
-
-      const completionDate =
-        progress < 10
-          ? addDays(date, progress % 3)
-          : null;
-
-      const completedOn =
-        completionDate && completionDate <= TODAY
-          ? completionDate
-          : null;
-
-      const completionMinutes =
-        60 + ((day * 13 + index * 41) % 360);
-
-      const complaintKey =
-        `${customerId}-${service.pincode}-${service.category}`;
-
-      const lastComplaint =
-        previousComplaints.get(complaintKey);
-
-      const repeatComplaint = Boolean(
-        lastComplaint &&
-        dayDifference(lastComplaint, date) <= 30
-      );
-
-      previousComplaints.set(complaintKey, date);
-
-      // Customer history
-
-      if (!customerMap.has(customerId)) {
-        customerMap.set(customerId, {
-          id: customerId,
-          name: customerName,
-          area: service.area,
-          firstSeen: date
-        });
-      }
-
-      const serviceCharge =
-        900 + ((day + index * 5) % 12) * 200;
-
-      jobs.push({
-        id: ticketId,
-        ticketId,
-        customerId,
-        customerName,
-        employeeId: technician.id,
-        technician: technician.name,
-        department: technician.department,
-        category: service.category,
-        area: service.area,
-        pincode: service.pincode,
-        source: index % 3 === 0 ? "Online" : "Phone",
-        priority: index % 4 === 0 ? "High" : "Normal",
-        date,
-        completedOn,
-        deadline: addDays(date, 2),
-        completionMinutes,
-        repeatComplaint,
-        serviceCharge: completedOn ? serviceCharge : 0
-      });
-
-      // Equipment and spare parts expenses
-
-      if ((day + index) % 3 !== 0) {
-        const quantity = index % 2 + 1;
-
-        expenses.push({
-          id: `EXP-${expenses.length + 1}`,
-          ticketId,
-          date,
-          technician: technician.name,
-          department: technician.department,
-          type: "Equipment / Materials",
-          item: service.equipment,
-          purpose: service.purpose,
-          quantity,
-          unitPrice: service.unitPrice,
-          amount: quantity * service.unitPrice,
-          approval: "Approved"
-        });
-      }
-
-      // Travel expenses
-
-      expenses.push({
-        id: `EXP-${expenses.length + 1}`,
-        ticketId,
-        date,
-        technician: technician.name,
-        department: technician.department,
-        type: "Travel",
-        item: "Fuel / Travel",
-        purpose: "Customer site visit",
-        quantity: 1,
-        unitPrice: 80 + (index % 4) * 30,
-        amount: 80 + (index % 4) * 30,
-        approval: "Approved"
-      });
-    }
-  }
-
-  return {
-    jobs,
-    expenses,
-    attendance,
-    operatingCosts,
-    customers: [...customerMap.values()]
-  };
-}
-
-const DATA = createDemoData();
+const DATA = {
+  jobs: [],
+  expenses: [],
+  attendance: [],
+  operatingCosts: [],
+  customers: []
+};
 
 // ==========================================
 // JOB STATUS AS OF REPORT END DATE
@@ -823,8 +563,7 @@ function businessOpportunities(business) {
     actions.push([
       "Service Operations",
       `${business.overdue.length} overdue jobs`,
-      "Review workload and resolve delayed jobs.",
-      "High"
+      "Review workload and resolve delayed jobs."
     ]);
   }
 
@@ -832,8 +571,7 @@ function businessOpportunities(business) {
     actions.push([
       "Service Quality",
       `${business.repeatJobs.length} repeat complaints`,
-      "Investigate root causes before offering more services.",
-      "High"
+      "Investigate root causes before offering more services."
     ]);
   }
 
@@ -844,8 +582,7 @@ function businessOpportunities(business) {
     actions.push([
       "Expense Control",
       "Direct service expenses exceed 35% of revenue",
-      "Review material costs, supplier pricing and service charges.",
-      "Medium"
+      "Review material costs, supplier pricing and service charges."
     ]);
   }
 
@@ -853,8 +590,7 @@ function businessOpportunities(business) {
     actions.push([
       "Profitability",
       "Recorded expenses exceed service revenue",
-      "Review job pricing, operating costs and service efficiency.",
-      "High"
+      "Review job pricing, operating costs and service efficiency."
     ]);
   }
 
@@ -865,8 +601,7 @@ function businessOpportunities(business) {
     actions.push([
       "Workforce",
       `Attendance rate: ${business.attendanceRate.toFixed(1)}%`,
-      "Review staff availability and shift planning.",
-      "Medium"
+      "Review staff availability and shift planning."
     ]);
   }
 
@@ -874,8 +609,7 @@ function businessOpportunities(business) {
     actions.push([
       "Customer Follow-up",
       `${business.inactiveCustomers.length} customers without recent service`,
-      "Check maintenance needs and collect genuine feedback.",
-      "Medium"
+      "Check maintenance needs and collect genuine feedback."
     ]);
   }
 
@@ -884,8 +618,7 @@ function businessOpportunities(business) {
       actions.push([
         `${area.area} - ${area.category}`,
         `${area.customers} distinct customers`,
-        `Validate local demand. ${area.opportunity}`,
-        "Opportunity"
+        `Validate local demand. ${area.opportunity}`
       ]);
     }
 
@@ -893,8 +626,7 @@ function businessOpportunities(business) {
       actions.push([
         `${area.area} - Service Quality`,
         `${area.repeatRate.toFixed(1)}% repeat complaints`,
-        "Check recurring faults, repair quality and replacement parts.",
-        "High"
+        "Check recurring faults, repair quality and replacement parts."
       ]);
     }
   });
@@ -937,10 +669,7 @@ function buildReports(business) {
 
   const oldRange = previousRange(b.range);
 
-  const previous =
-    oldRange.from >= DEMO_START
-      ? calculateBusiness(oldRange)
-      : null;
+  const previous = calculateBusiness(oldRange);
 
   const performance = employeePerformance(b);
   const areas = areaPerformance(b);
@@ -1341,7 +1070,7 @@ function buildReports(business) {
   const growth = [
     table(
       "Business Improvement Opportunities",
-      ["Business Area", "Observation", "Suggested Action", "Priority"],
+      ["Business Area", "Observation", "Suggested Action"],
       businessOpportunities(b)
     )
   ];
@@ -1640,7 +1369,7 @@ function exportMetadata(range, title) {
     ["From Date", range.from],
     ["To Date", range.to],
     ["Generated On", TODAY],
-    ["Data Source", "Demonstration records"],
+    ["Data Source", "WorkSync reports"],
     [
       "Coverage",
       coverageMessage(range) || "Selected period available"
@@ -1684,7 +1413,7 @@ function exportPDF(tables, range, title) {
     );
 
     doc.text(
-      "Demo data | Internal Management Report",
+      "Internal Management Report",
       14,
       42
     );
@@ -1885,9 +1614,7 @@ function DownloadDialog({
     reportType
   );
 
-  const valid =
-    range &&
-    range.to >= DEMO_START;
+  const valid = Boolean(range);
 
   const title =
     reportType === "all"
@@ -2320,9 +2047,6 @@ function Reports() {
 
             <span>{rangeLabel(range)}</span>
 
-            <span className="br-demo-label">
-              Demo Data
-            </span>
 
           </div>
 

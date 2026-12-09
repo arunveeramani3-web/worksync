@@ -22,19 +22,10 @@ import {
 } from "lucide-react";
 
 // ==========================================
-// EMPLOYEE DATA - DEMO
+// EMPLOYEE DATA
 // ==========================================
 
-const employees = [
-  { id: "EMP-001", name: "Kumar", department: "Network" },
-  { id: "EMP-002", name: "Ravi", department: "Hardware" },
-  { id: "EMP-003", name: "Prakash", department: "Software" },
-  { id: "EMP-004", name: "Vijay", department: "Electrical" },
-  { id: "EMP-005", name: "Suresh", department: "Network" },
-  { id: "EMP-006", name: "Rajesh", department: "Hardware" },
-  { id: "EMP-007", name: "Dinesh", department: "Network" },
-  { id: "EMP-008", name: "Santhosh", department: "Hardware" }
-];
+const employees = [];
 
 // ==========================================
 // ATTENDANCE POLICY
@@ -137,16 +128,6 @@ function calculateOvertime(record) {
   );
 }
 
-function calculateStatus(record) {
-  if (record.onLeave) return "On Leave";
-
-  if (!record.checkIn) return "Absent";
-
-  if (calculateLateMinutes(record) > 0) return "Late";
-
-  return "Present";
-}
-
 function workingHours(record) {
   if (!record.checkIn || !record.checkOut) return "—";
 
@@ -171,105 +152,7 @@ function getInitials(name) {
 }
 
 // ==========================================
-// SAMPLE ATTENDANCE AND LEAVE DATA
-// ==========================================
-
-const patterns = [
-  {
-    checkIn: "09:00",
-    checkOut: "18:00"
-  },
-  {
-    checkIn: "09:35",
-    checkOut: "18:15"
-  },
-  {
-    checkIn: "",
-    checkOut: ""
-  },
-  {
-    checkIn: "",
-    checkOut: "",
-    onLeave: true,
-    leaveType: "Casual Leave",
-    leaveReason: "Personal family commitments.",
-    leaveApproval: "Approved",
-    approvedBy: "Admin"
-  },
-  {
-    checkIn: "08:55",
-    checkOut: "18:30"
-  },
-  {
-    checkIn: "09:10",
-    checkOut: "18:00"
-  },
-  {
-    checkIn: "09:25",
-    checkOut: "18:20"
-  },
-  {
-    checkIn: "09:00",
-    checkOut: "18:45"
-  },
-  {
-    checkIn: "",
-    checkOut: "",
-    onLeave: true,
-    leaveType: "Sick Leave",
-    leaveReason: "Medical consultation and rest.",
-    leaveApproval: "Approved",
-    approvedBy: "Admin"
-  },
-  {
-    checkIn: "08:50",
-    checkOut: "18:10"
-  },
-  {
-    checkIn: "09:05",
-    checkOut: "18:25"
-  },
-  {
-    checkIn: "",
-    checkOut: ""
-  }
-];
-
-// Generate 90 days of demo attendance
-
-const attendanceRecords = Array.from(
-  { length: 90 },
-  (_, dayIndex) =>
-    employees.map((employee, index) => {
-      const pattern =
-        patterns[
-          (index + dayIndex) % patterns.length
-        ];
-
-      const date = getDate(-dayIndex);
-
-      const record = {
-        ...employee,
-        ...pattern,
-        date,
-        recordId: `${employee.id}-${date}`,
-        location: "Coimbatore",
-        shift: "General Shift",
-        leaveFrom: pattern.onLeave ? date : "",
-        leaveTo: pattern.onLeave ? date : "",
-        leaveDays: pattern.onLeave ? 1 : 0
-      };
-
-      return {
-        ...record,
-        status: calculateStatus(record)
-      };
-    })
-).flat();
-
-// ==========================================
-// MAIN ATTENDANCE COMPONENT
-// ==========================================
+const attendanceRecords = [];
 
 function Attendance() {
   const [viewMode, setViewMode] = useState("daily");

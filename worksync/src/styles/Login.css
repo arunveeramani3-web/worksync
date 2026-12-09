@@ -747,3 +747,30 @@ body:has(.login-page) {
   }
 
 }
+.login-customer-register {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 18px;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+.login-customer-register a {
+  color: #2454a4;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.login-customer-register a:hover {
+  color: #173d7c;
+}
+
+.login-customer-register a:focus-visible {
+  outline: 2px solid #2454a4;
+  outline-offset: 4px;
+  border-radius: 3px;
+}

@@ -97,23 +97,6 @@
   color: #0f172a;
 }
 
-/* PRIORITY COLORS */
-
-.view-priority.low {
-  color: #16a34a;
-}
-
-.view-priority.medium {
-  color: #d97706;
-}
-
-.view-priority.high {
-  color: #ea580c;
-}
-
-.view-priority.emergency {
-  color: #dc2626;
-}
 
 /* INFORMATION SECTIONS */
 

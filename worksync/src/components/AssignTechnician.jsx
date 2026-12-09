@@ -11,77 +11,8 @@ import {
   RefreshCw
 } from "lucide-react";
 
-// Temporary Technician Data
 
-const technicians = [
-
-    {
-  id: "EMP-008",
-  name: "Santhosh",
-  skill: "Hardware Technician",
-  city: "Coimbatore",
-  available: true,
-  categories: [
-    "Hardware Issue",
-    "CCTV Service"
-  ]
-},
-  {
-    id: "EMP-001",
-    name: "Kumar",
-    skill: "Network Technician",
-    city: "Coimbatore",
-    available: true,
-    categories: [
-      "Internet Connectivity",
-      "Network Failure",
-      "Router Installation"
-    ]
-  },
-  {
-    id: "EMP-002",
-    name: "Ravi",
-    skill: "Hardware Technician",
-    city: "Coimbatore",
-    available: true,
-    categories: [
-      "Hardware Issue",
-      "CCTV Service"
-    ]
-  },
-  {
-    id: "EMP-003",
-    name: "Prakash",
-    skill: "Software Technician",
-    city: "Coimbatore",
-    available: true,
-    categories: [
-      "Software Issue"
-    ]
-  },
-  {
-    id: "EMP-004",
-    name: "Vijay",
-    skill: "Electrical Technician",
-    city: "Coimbatore",
-    available: false,
-    categories: [
-      "Electrical Issue"
-    ]
-  },
-  {
-    id: "EMP-005",
-    name: "Suresh",
-    skill: "Network Technician",
-    city: "Coimbatore",
-    available: true,
-    categories: [
-      "Internet Connectivity",
-      "Network Failure",
-      "Router Installation"
-    ]
-  }
-];
+const technicians = [];
 
 function AssignTechnician({
   complaint,
@@ -259,10 +190,6 @@ function AssignTechnician({
             <strong>{complaint.city}</strong>
           </div>
 
-          <div>
-            <span>Priority</span>
-            <strong>{complaint.priority}</strong>
-          </div>
 
           <div>
             <span>Current Technician</span>

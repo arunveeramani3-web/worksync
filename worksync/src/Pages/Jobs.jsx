@@ -397,7 +397,6 @@ const handleAssignTechnician = (complaintId, technicianName) => {
                   <th>Customer</th>
                   <th>Complaint</th>
                   <th>Source</th>
-                  <th>Priority</th>
                   <th>Technician</th>
                   <th>Status</th>
                   <th>Actions</th>
@@ -412,7 +411,7 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
                   <tr>
 
-                    <td colSpan="8">
+                    <td colSpan="7">
 
                       <div className="job-empty-state">
 
@@ -458,7 +457,6 @@ const handleAssignTechnician = (complaintId, technicianName) => {
                           : job.source}
                       </td>
 
-                      <td>{job.priority}</td>
 
                       <td>
                         {job.technician || "Not Assigned"}

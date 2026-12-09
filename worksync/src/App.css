@@ -23,6 +23,11 @@
 @import "./styles/CustomerCareSidebar.css";
 @import "./styles/CustomerCareDashboard.css";
 @import "./styles/CustomerFollowups.css";
+@import "./styles/DispatcherSidebar.css";
+@import "./styles/DispatcherDashboard.css";
+@import "./styles/TechnicianSidebar.css";
+@import "./styles/TechnicianDashboard.css";
+@import "./styles/Customer.css";
 
 /* Global reset */
 * {

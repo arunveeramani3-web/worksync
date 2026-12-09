@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Login from "./Pages/Login";
@@ -40,11 +39,13 @@ function App() {
         <Route path="/dispatcher" element={<DispatcherDashboard />} />
 
         <Route path="/technician" element={<TechnicianDashboard />} />
+        <Route path="/customer-care" element={<CustomerCareDashboard />} />
 
-        <Route path="/customer" element={<CustomerDashboard />} />
-        <Route
-              path="/customer-care"
-  element={<CustomerCareDashboard />}
+      <Route path="/customer" element={<CustomerDashboard />} />
+
+<Route
+  path="/customer/register"
+  element={<CustomerDashboard key="customer-register" initialPage="register" />}
 />
 
       </Routes>

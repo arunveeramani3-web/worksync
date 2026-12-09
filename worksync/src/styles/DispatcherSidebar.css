@@ -1,0 +1,333 @@
+/* ==========================================
+   DISPATCHER SIDEBAR - ADMIN GLASS STYLE
+========================================== */
+
+.dp-sidebar {
+  position: sticky;
+  top: 0;
+
+  width: 250px;
+  height: 100vh;
+  height: 100dvh;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 24px 18px;
+
+  background-image:
+    linear-gradient(
+      rgba(15, 23, 42, 0.72),
+      rgba(15, 23, 42, 0.72)
+    ),
+    url("../assets/login-bg.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+
+  border-right: 1px solid rgba(255, 255, 255, 0.15);
+
+  color: #ffffff;
+
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   BRAND LOGO
+========================================== */
+
+.dp-brand {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  margin-bottom: 28px;
+}
+
+.dp-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+
+  background: linear-gradient(
+    135deg,
+    #2563eb,
+    #3b82f6
+  );
+
+  border: 1px solid rgba(147, 197, 253, 0.60);
+  border-radius: 9px;
+
+  color: #ffffff;
+
+  font-size: 24px;
+  font-weight: 700;
+
+  flex-shrink: 0;
+
+  box-shadow:
+    0 4px 15px rgba(37, 99, 235, 0.25);
+}
+
+.dp-brand h2 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: 24px;
+  font-weight: 700;
+
+  letter-spacing: -0.5px;
+}
+
+/* ==========================================
+   MENU TITLE
+========================================== */
+
+.dp-sidebar-title {
+  color: #cbd5e1;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  letter-spacing: 1.8px;
+
+  margin-bottom: 16px;
+}
+
+/* ==========================================
+   SIDEBAR NAVIGATION
+========================================== */
+
+.dp-navigation {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+/* NORMAL MENU */
+
+.dp-menu,
+.dp-logout {
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  width: 100%;
+  min-height: 45px;
+
+  padding: 12px 14px;
+
+  background: transparent;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  color: #e2e8f0;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  text-align: left;
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.dp-menu svg,
+.dp-logout svg {
+  width: 19px;
+  height: 19px;
+
+  flex-shrink: 0;
+}
+
+/* MENU HOVER */
+
+.dp-menu:hover {
+  background: rgba(255, 255, 255, 0.10);
+
+  color: #ffffff;
+}
+
+/* ==========================================
+   ACTIVE MENU - BLUE GLASS
+========================================== */
+
+.dp-menu.active {
+  background: linear-gradient(
+    135deg,
+    rgba(37, 99, 235, 0.82),
+    rgba(37, 99, 235, 0.40)
+  );
+
+  backdrop-filter: blur(12px);
+
+  border: 1px solid rgba(147, 197, 253, 0.50);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 4px 15px rgba(37, 99, 235, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.dp-menu.active svg {
+  color: #ffffff;
+}
+
+/* ==========================================
+   LOGOUT
+========================================== */
+
+.dp-logout {
+  margin-top: 15px;
+
+  background: transparent;
+
+  border-color: transparent;
+
+  color: #fca5a5;
+}
+
+.dp-logout:hover {
+  background: rgba(220, 38, 38, 0.15);
+
+  border-color: rgba(248, 113, 113, 0.20);
+
+  color: #fecaca;
+}
+
+/* ==========================================
+   SIDEBAR FOOTER
+========================================== */
+
+.dp-sidebar-bottom {
+  margin-top: auto;
+
+  padding: 20px 5px 0;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.dp-portal-status {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  color: #cbd5e1;
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Remove green status dot for Admin style */
+
+.dp-portal-status span {
+  display: none;
+}
+
+.dp-sidebar-bottom p {
+  color: #cbd5e1;
+
+  font-size: 11px;
+
+  margin: 9px 0;
+}
+
+.dp-sidebar-bottom small {
+  display: block;
+
+  color: #94a3b8;
+
+  font-size: 11px;
+
+  line-height: 1.7;
+}
+
+/* ==========================================
+   SCROLLBAR
+========================================== */
+
+.dp-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.dp-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dp-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+
+  border-radius: 10px;
+}
+
+/* ==========================================
+   KEYBOARD FOCUS
+========================================== */
+
+.dp-menu:focus-visible,
+.dp-logout:focus-visible {
+  outline: 2px solid #93c5fd;
+
+  outline-offset: 2px;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 800px) {
+
+  .dp-sidebar {
+    position: relative;
+
+    width: 100%;
+    height: auto;
+
+    padding: 18px;
+  }
+
+  .dp-navigation {
+    display: grid;
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 8px;
+  }
+
+  .dp-sidebar-bottom {
+    display: none;
+  }
+
+  .dp-logout {
+    margin-top: 0;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .dp-menu,
+  .dp-logout {
+    transition: none;
+  }
+
+}

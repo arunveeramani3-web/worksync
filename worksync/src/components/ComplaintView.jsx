@@ -60,14 +60,6 @@ function ComplaintView({ complaint, onClose }) {
             </strong>
           </div>
 
-          <div>
-            <span>Priority</span>
-            <strong className={`view-priority ${
-              complaint.priority.toLowerCase()
-            }`}>
-              {complaint.priority}
-            </strong>
-          </div>
 
           <div>
             <span>Status</span>
@@ -171,10 +163,6 @@ function ComplaintView({ complaint, onClose }) {
               <strong>{showValue(complaint.category)}</strong>
             </div>
 
-            <div className="complaint-view-field">
-              <span>Priority</span>
-              <strong>{showValue(complaint.priority)}</strong>
-            </div>
 
             <div className="complaint-view-field view-full-width">
               <span>Complaint Subject</span>

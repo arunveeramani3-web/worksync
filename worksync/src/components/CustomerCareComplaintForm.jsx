@@ -69,7 +69,6 @@ function CustomerCareComplaintForm({
       phone: customer?.phone || initialPhone,
 
       category: "",
-      priority: "Medium",
       subject: "",
       description: "",
 
@@ -598,23 +597,6 @@ function CustomerCareComplaintForm({
 
             </label>
 
-            <label>
-
-              Priority *
-
-              <select
-                name="priority"
-                value={complaint.priority}
-                onChange={handleChange}
-                required
-              >
-                <option>Low</option>
-                <option>Medium</option>
-                <option>High</option>
-                <option>Critical</option>
-              </select>
-
-            </label>
 
             <label>
 

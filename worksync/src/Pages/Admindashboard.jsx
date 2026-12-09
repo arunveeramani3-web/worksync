@@ -27,10 +27,8 @@ import {
   IndianRupee,
   Receipt,
   TrendingUp,
-  ClipboardList,
   FileText,
   AlertTriangle,
-  RefreshCw,
   Settings,
   ChevronRight,
   CheckCircle,
@@ -38,38 +36,32 @@ import {
 } from "lucide-react";
 
 // ==========================================
-// DEMO BUSINESS DATA
+// BUSINESS TOTALS
 // ==========================================
 
 const workforce = {
-  total: 120,
-  present: 108,
-  absent: 8,
-  leave: 4
+  total: 0,
+  present: 0,
+  absent: 0,
+  leave: 0
 };
 
 const jobs = {
-  completed: 60,
-  inProgress: 30,
-  unassigned: 10,
-  overdue: 3,
-  repeat: 2
+  completed: 0,
+  inProgress: 0,
+  unassigned: 0,
+  overdue: 0,
+  repeat: 0
 };
 
 const finance = {
-  revenue: 125000,
-  equipment: 18500,
-  travel: 4500,
-  operating: 50000
+  revenue: 0,
+  equipment: 0,
+  travel: 0,
+  operating: 0
 };
 
-const attendanceData = [
-  { day: "Mon", present: 101 },
-  { day: "Tue", present: 102 },
-  { day: "Wed", present: 103 },
-  { day: "Thu", present: 104 },
-  { day: "Fri", present: 108 }
-];
+const attendanceData = [];
 
 const jobData = [
   {
@@ -89,81 +81,13 @@ const jobData = [
   }
 ];
 
-const recentJobs = [
-  {
-    id: "WS-1001",
-    customer: "Customer 01",
-    service: "Network Installation",
-    area: "Gandhipuram",
-    technician: "Kumar",
-    priority: "High",
-    status: "Completed"
-  },
-  {
-    id: "WS-1002",
-    customer: "Customer 02",
-    service: "Hardware Repair",
-    area: "Peelamedu",
-    technician: "Ravi",
-    priority: "Medium",
-    status: "In Progress"
-  },
-  {
-    id: "WS-1003",
-    customer: "Customer 03",
-    service: "Software Maintenance",
-    area: "Saravanampatti",
-    technician: "—",
-    priority: "High",
-    status: "Unassigned"
-  },
-  {
-    id: "WS-1004",
-    customer: "Customer 04",
-    service: "Electrical Service",
-    area: "Singanallur",
-    technician: "Vijay",
-    priority: "Medium",
-    status: "In Progress"
-  },
-  {
-    id: "WS-1005",
-    customer: "Customer 05",
-    service: "Network Repair",
-    area: "RS Puram",
-    technician: "Suresh",
-    priority: "Low",
-    status: "Completed"
-  }
-];
+const recentJobs = [];
 
 // ==========================================
 // MANAGEMENT ALERTS
 // ==========================================
 
-const managementAlerts = [
-  {
-    title: "Overdue service jobs",
-    description: `${jobs.overdue} jobs require immediate attention.`,
-    icon: AlertTriangle,
-    color: "red",
-    path: "/admin/jobs"
-  },
-  {
-    title: "Unassigned complaints",
-    description: `${jobs.unassigned} complaints awaiting technician allocation.`,
-    icon: ClipboardList,
-    color: "orange",
-    path: "/admin/jobs"
-  },
-  {
-    title: "Repeat customer complaints",
-    description: `${jobs.repeat} complaints require service quality review.`,
-    icon: RefreshCw,
-    color: "blue",
-    path: "/admin/reports"
-  }
-];
+const managementAlerts = [];
 
 // ==========================================
 // QUICK ACCESS MODULES
@@ -425,7 +349,7 @@ function AdminDashboard() {
 
             <span>Administration Portal</span>
 
-            <small>Demo Business Data</small>
+            <small>Business Overview</small>
 
           </div>
 
@@ -556,7 +480,7 @@ function AdminDashboard() {
 
               <div>
                 <h3>Weekly Attendance</h3>
-                <p>Sample working-week attendance</p>
+                <p>Working-week attendance</p>
               </div>
 
               <Link
@@ -806,13 +730,15 @@ function AdminDashboard() {
                   <th>Customer / Service</th>
                   <th>Area</th>
                   <th>Technician</th>
-                  <th>Priority</th>
                   <th>Status</th>
                 </tr>
 
               </thead>
 
               <tbody>
+                {recentJobs.length === 0 && (
+                  <tr><td colSpan={5}>No service jobs recorded.</td></tr>
+                )}
 
                 {recentJobs.map((job) => (
 
@@ -846,15 +772,6 @@ function AdminDashboard() {
 
                     <td>{job.technician}</td>
 
-                    <td>
-
-                      <span
-                        className={`ad-priority ${job.priority.toLowerCase()}`}
-                      >
-                        {job.priority}
-                      </span>
-
-                    </td>
 
                     <td>
 
@@ -908,6 +825,7 @@ function AdminDashboard() {
             </div>
 
             <div className="ad-alert-list">
+              {managementAlerts.length === 0 && <p>No alerts to review.</p>}
 
               {managementAlerts.map((alert) => (
 
@@ -1005,7 +923,7 @@ function AdminDashboard() {
           </span>
 
           <span>
-            Frontend Preview · Demo Records
+            Frontend Preview
           </span>
 
         </footer>
