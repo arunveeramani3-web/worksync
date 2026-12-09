@@ -1,877 +1,2242 @@
-// src/Pages/CustomerDashboard.jsx
+import { useState, useEffect, useRef } from "react";
 
-import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import CustomerCareSidebar from "../components/CustomerCareSidebar";
+import CustomerFollowups from "../components/CustomerFollowups";
+import CustomerCareComplaintForm from "../components/CustomerCareComplaintForm";
+
 import {
-  ArrowRight,
-  CalendarDays,
-  Camera,
-  Check,
   ClipboardList,
-  Copy,
-  MessageCircle,
-  Plus,
-  Route,
+  ClipboardPlus,
+  Users,
+  Clock,
+  UserCheck,
   UserRound,
-  Wrench,
+  PhoneCall,
+  CheckCircle,
+  Headset,
+  CalendarDays,
+  Search,
+  ArrowRight,
+  ArrowLeft,
+  Eye,
+  X,
+  ShieldCheck,
+  Globe,
+  RefreshCw
 } from "lucide-react";
 
-const STORAGE_KEY = "worksync.customer.portal.v1";
+/* ==========================================
+   DATE FUNCTION
+========================================== */
 
-const DEMO_CUSTOMER = {
-  name: "Demo Customer",
-  email: "customer@example.com",
-  phone: "",
+function getToday() {
+  return new Date().toLocaleDateString("en-IN");
+}
+
+/* ==========================================
+   INITIAL CUSTOMER DATA
+========================================== */
+
+const initialCustomers = [
+  {
+    id: "CUS-001",
+    name: "Demo Customer 01",
+    phone: "0000000001",
+    email: "customer1@example.com",
+    city: "Coimbatore",
+    address: "Gandhipuram",
+    channel: "Offline",
+    registeredDate: getToday()
+  },
+  {
+    id: "CUS-002",
+    name: "Demo Customer 02",
+    phone: "0000000002",
+    email: "customer2@example.com",
+    city: "Coimbatore",
+    address: "Peelamedu",
+    channel: "Offline",
+    registeredDate: getToday()
+  },
+  {
+    id: "CUS-003",
+    name: "Demo Customer 03",
+    phone: "0000000003",
+    email: "customer3@example.com",
+    city: "Coimbatore",
+    address: "Saravanampatti",
+    channel: "Online",
+    registeredDate: getToday()
+  },
+  {
+    id: "CUS-004",
+    name: "Demo Customer 04",
+    phone: "0000000004",
+    email: "customer4@example.com",
+    city: "Coimbatore",
+    address: "Singanallur",
+    channel: "Online",
+    registeredDate: getToday()
+  }
+];
+
+/* ==========================================
+   INITIAL COMPLAINT DATA
+========================================== */
+
+const initialComplaints = [
+  {
+    id: "WS-1001",
+    customerId: "CUS-001",
+    customer: "Demo Customer 01",
+    phone: "0000000001",
+    category: "Network",
+    subject: "Internet connection issue",
+    description: "Internet connection frequently disconnects.",
+    address: "Gandhipuram, Coimbatore",
+    source: "Phone",
+    priority: "High",
+    technician: "Kumar",
+    status: "Assigned",
+    assignmentMethod: "Manual",
+    date: getToday()
+  },
+  {
+    id: "WS-1002",
+    customerId: "CUS-002",
+    customer: "Demo Customer 02",
+    phone: "0000000002",
+    category: "Hardware",
+    subject: "Computer not working",
+    description: "Computer is not switching on.",
+    address: "Peelamedu, Coimbatore",
+    source: "Phone",
+    priority: "Medium",
+    technician: "",
+    status: "Unassigned",
+    assignmentMethod: "",
+    date: getToday()
+  },
+  {
+    id: "WS-1003",
+    customerId: "CUS-003",
+    customer: "Demo Customer 03",
+    phone: "0000000003",
+    category: "Software",
+    subject: "Software installation",
+    description: "Customer requires software installation.",
+    address: "Saravanampatti, Coimbatore",
+    source: "Online",
+    priority: "Medium",
+    technician: "Prakash",
+    status: "In Progress",
+    assignmentMethod: "Automatic (Demo)",
+    date: getToday()
+  },
+  {
+    id: "WS-1004",
+    customerId: "CUS-004",
+    customer: "Demo Customer 04",
+    phone: "0000000004",
+    category: "Electrical",
+    subject: "Electrical maintenance",
+    description: "Electrical equipment requires maintenance.",
+    address: "Singanallur, Coimbatore",
+    source: "Online",
+    priority: "High",
+    technician: "",
+    status: "Unassigned",
+    assignmentMethod: "",
+    date: getToday()
+  }
+];
+
+/* ==========================================
+   FILTER CONFIGURATION
+========================================== */
+
+const complaintStatuses = [
+  "All",
+  "Unassigned",
+  "Assigned",
+  "Accepted",
+  "On the Way",
+  "Arrived",
+  "In Progress",
+  "Resolved",
+  "Closed",
+  "Reopened"
+];
+
+const defaultFilters = {
+  status: "All",
+  source: "All",
+  channel: "All",
+  date: "All"
 };
 
-const TABS = [
-  ["overview", "Overview"],
-  ["track", "Track Request"],
-  ["history", "Service History"],
-];
+/* ==========================================
+   REUSABLE WHITE POPUP
+========================================== */
 
-const SERVICES = [
-  "Electrical",
-  "Plumbing",
-  "AC Service",
-  "Appliance Repair",
-  "Other",
-];
+function SafeModal({
+  title,
+  subtitle,
+  onClose,
+  children,
+  footer,
+  wide = false
+}) {
+  const dialogRef = useRef(null);
 
-const WORKFLOW = [
-  {
-    icon: ClipboardList,
-    title: "Register your complaint",
-    text: "Share the issue, service address, and preferred visit date.",
-  },
-  {
-    icon: Route,
-    title: "We coordinate your visit",
-    text: "The service team reviews the request and assigns a technician.",
-  },
-  {
-    icon: Wrench,
-    title: "Follow the work",
-    text: "Track your visit and review completed requests in Service History.",
-  },
-];
+  useEffect(() => {
+    const dialog = dialogRef.current;
 
-const PROGRESS_STEPS = ["Received", "Assigned", "On the way", "Completed"];
+    if (!dialog) return;
 
-const STEP_BY_STATUS = {
-  "Waiting Queue": 0,
-  Unassigned: 0,
-  Assigned: 1,
-  Accepted: 1,
-  "En Route": 2,
-  "On the Way": 2,
-  Arrived: 2,
-  "In Progress": 2,
-  Completed: 3,
-  Resolved: 3,
-  Closed: 3,
-};
+    const previousOverflow =
+      document.body.style.overflow;
 
-const supportNumber = (import.meta.env.VITE_WORKSYNC_WHATSAPP ?? "")
-  .trim()
-  .replace(/^\+/, "")
-  .replace(/\s/g, "");
+    document.body.style.overflow = "hidden";
 
-const instagramUsername = (import.meta.env.VITE_WORKSYNC_INSTAGRAM ?? "")
-  .trim()
-  .replace(/^@/, "");
-
-const whatsappUrl = /^\d{8,15}$/.test(supportNumber)
-  ? `https://wa.me/${supportNumber}?text=${encodeURIComponent(
-      "Hi WorkSync, I need help with a service request."
-    )}`
-  : "";
-
-const instagramUrl = /^[a-zA-Z0-9._]{1,30}$/.test(instagramUsername)
-  ? `https://www.instagram.com/${instagramUsername}/`
-  : "";
-
-function today() {
-  const date = new Date();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-}
-
-function formatDate(value) {
-  if (!value) return "";
-
-  const date = new Date(
-    /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value
-  );
-
-  if (Number.isNaN(date.getTime())) return "";
-
-  return date.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-function readTickets(email) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(`${STORAGE_KEY}:${email}`));
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
-}
-
-function isClosed(ticket) {
-  return ["Completed", "Resolved", "Closed", "Cancelled"].includes(ticket.status);
-}
-
-function newestFirst(a, b) {
-  return (Date.parse(b.createdDate) || 0) - (Date.parse(a.createdDate) || 0);
-}
-
-function nextUpdate(ticket) {
-  if (!ticket) {
-    return [
-      "Register your first complaint",
-      "Your ticket and its next update will appear here after you submit a request.",
-    ];
-  }
-
-  switch (ticket.status) {
-    case "Assigned":
-    case "Accepted":
-      return formatDate(ticket.confirmedDate)
-        ? ["Visit confirmed", "Check this request for updates when your technician is on the way."]
-        : ["Awaiting visit confirmation", "A technician has been assigned. Check here for the confirmed visit date."];
-    case "En Route":
-    case "On the Way":
-      return ["Technician on the way", "Keep your contact number available in case the technician needs directions."];
-    case "Arrived":
-      return ["Technician arrived", "Check your request for the next service update."];
-    case "In Progress":
-      return ["Service in progress", "Check this request for the completion update."];
-    default:
-      return ["Awaiting assignment", "Check this request when a technician is assigned."];
-  }
-}
-
-function StatusBadge({ status }) {
-  const completed = ["Completed", "Resolved", "Closed"].includes(status);
-  const tone = completed ? "complete" : status === "Cancelled" ? "cancelled" : "active";
-
-  return <span className="ws-status" data-tone={tone}>{status || "Pending"}</span>;
-}
-
-function PortalHeader({ page, tab, onTab, onProfile, onSignOut }) {
-  return (
-    <header className="ws-wide-header">
-      <div className="ws-wide-inner ws-header-layout">
-        <button className="ws-brand" type="button" onClick={() => onTab("overview")}>
-          <span aria-hidden="true">W</span>
-          <strong>WorkSync</strong>
-        </button>
-
-        <nav className="ws-nav" aria-label="Customer navigation">
-          {TABS.map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              aria-current={page === "dashboard" && tab === id ? "page" : undefined}
-              onClick={() => onTab(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-
-        <div className="ws-header-actions">
-          <button className="ws-primary" type="button" onClick={() => onTab("book")}>
-            <Plus size={17} aria-hidden="true" /> Register Complaint
-          </button>
-
-          <details className="ws-account-menu" key={`${page}-${tab}`}>
-            <summary>My Account</summary>
-            <div>
-              <button type="button" onClick={onProfile}>My Profile</button>
-              <button type="button" onClick={onSignOut}>Sign Out</button>
-            </div>
-          </details>
-        </div>
-      </div>
-    </header>
-  );
-}
-
-function PortalFooter() {
-  return (
-    <footer className="ws-wide-footer">
-      <div className="ws-wide-inner ws-footer-layout">
-        <strong>WorkSync</strong>
-
-        {whatsappUrl && (
-          <div>
-            <span>Support number</span>
-            <a href={`tel:+${supportNumber}`}>+{supportNumber}</a>
-          </div>
-        )}
-
-        <span>© {new Date().getFullYear()} WorkSync</span>
-      </div>
-    </footer>
-  );
-}
-
-function SupportCard() {
-  return (
-    <section className="ws-card ws-support-card">
-      <h2>Need help?</h2>
-
-      {(whatsappUrl || instagramUrl) ? (
-        <div className="ws-socials">
-          {whatsappUrl && (
-            <a
-              className="ws-whatsapp"
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <MessageCircle size={25} aria-hidden="true" />
-              WhatsApp
-            </a>
-          )}
-
-          {instagramUrl && (
-            <a
-              className="ws-instagram"
-              href={instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Camera size={25} aria-hidden="true" />
-              Instagram
-            </a>
-          )}
-        </div>
-      ) : (
-        <p className="ws-muted">Support links will appear here when available.</p>
-      )}
-
-      <p className="ws-muted">Keep your ticket ID handy when contacting support.</p>
-    </section>
-  );
-}
-
-function VisitProgress({ status }) {
-  const current = STEP_BY_STATUS[status] ?? 0;
-
-  return (
-    <ol className="ws-progress" aria-label="Visit progress">
-      {PROGRESS_STEPS.map((label, index) => (
-        <li
-          key={label}
-          aria-current={index === current ? "step" : undefined}
-          data-step={index < current ? "complete" : index === current ? "current" : "upcoming"}
-        >
-          <span className="ws-progress-dot" aria-hidden="true">
-            {index < current && <Check size={13} />}
-          </span>
-          {label}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function ActiveRequest({ ticket, onView }) {
-  const [copyMessage, setCopyMessage] = useState("");
-  const confirmed = formatDate(ticket.confirmedDate);
-  const preferred = formatDate(ticket.preferredDate);
-
-  async function copyTicket() {
-    try {
-      await navigator.clipboard.writeText(ticket.ticketId);
-      setCopyMessage("Ticket ID copied.");
-    } catch {
-      setCopyMessage("Copy unavailable. Select the ticket ID to copy it.");
+    if (!dialog.open) {
+      dialog.showModal();
     }
-  }
 
-  return (
-    <section className="ws-card ws-active-card">
-      <h2>Active request</h2>
-      <h3>{ticket.problemType}</h3>
-
-      <div className="ws-ticket-meta">
-        <span>{ticket.ticketId}</span>
-        <StatusBadge status={ticket.status} />
-      </div>
-
-      <dl className="ws-visit-facts">
-        <div>
-          <CalendarDays size={25} aria-hidden="true" />
-          <div>
-            <dt>{confirmed ? "Confirmed visit" : "Preferred date"}</dt>
-            <dd>
-              {confirmed || preferred || "Pending"}
-              {confirmed && ticket.confirmedTime && <> · {ticket.confirmedTime}</>}
-            </dd>
-            {!confirmed && <small>Awaiting confirmation</small>}
-          </div>
-        </div>
-
-        <div>
-          <UserRound size={25} aria-hidden="true" />
-          <div>
-            <dt>Technician</dt>
-            <dd>{ticket.technician || "Awaiting assignment"}</dd>
-          </div>
-        </div>
-      </dl>
-
-      <VisitProgress status={ticket.status} />
-
-      <div className="ws-actions">
-        <button className="ws-primary" type="button" onClick={() => onView(ticket)}>
-          View Details
-        </button>
-        <button className="ws-text-action" type="button" onClick={copyTicket}>
-          <Copy size={17} aria-hidden="true" /> Copy ticket ID
-        </button>
-      </div>
-
-      {copyMessage && <p className="ws-muted" role="status">{copyMessage}</p>}
-    </section>
-  );
-}
-
-function Overview({ customer, requests, active, onTab, onView }) {
-  const latest = [...active].sort(newestFirst)[0];
-  const recent = requests
-    .filter((ticket) => ticket.ticketId !== latest?.ticketId)
-    .sort(newestFirst)
-    .slice(0, 5);
-
-  const [updateTitle, updateMessage] = nextUpdate(latest);
-
-  return (
-    <div className="ws-overview">
-      <div className="ws-page-title">
-        <h1>Service Centre</h1>
-        <p>Manage requests and technician visits</p>
-      </div>
-
-      <div className="ws-service-grid">
-        {latest ? (
-          <ActiveRequest key={latest.ticketId} ticket={latest} onView={onView} />
-        ) : (
-          <section className="ws-card ws-first-request">
-            <p className="ws-welcome">Welcome, {customer.name}</p>
-            <h2>{requests.length ? "No active requests" : "How WorkSync works"}</h2>
-
-            {requests.length ? (
-              <p className="ws-muted">Your previous requests are available in Service History.</p>
-            ) : (
-              <ol className="ws-workflow">
-                {WORKFLOW.map(({ icon: Icon, title, text }) => (
-                  <li key={title}>
-                    <Icon size={22} aria-hidden="true" />
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </li>
-                ))}
-              </ol>
-            )}
-
-            <button className="ws-primary" type="button" onClick={() => onTab("book")}>
-              {requests.length ? "Register Complaint" : "Register your first complaint"}
-            </button>
-          </section>
-        )}
-
-        <div className="ws-service-side">
-          <section className="ws-next-card">
-            <h2>Next update</h2>
-            <h3>{updateTitle}</h3>
-            <p>{updateMessage}</p>
-
-            {latest && STEP_BY_STATUS[latest.status] >= 1 && (
-              <button className="ws-text-action" type="button" onClick={() => onView(latest)}>
-                View Visit Details <ArrowRight size={17} aria-hidden="true" />
-              </button>
-            )}
-          </section>
-
-          <SupportCard />
-        </div>
-      </div>
-
-      {recent.length > 0 && (
-        <section className="ws-card">
-          <div className="ws-section-heading">
-            <h2>Recent requests</h2>
-            <button className="ws-text-action" type="button" onClick={() => onTab("history")}>
-              View History <ArrowRight size={17} aria-hidden="true" />
-            </button>
-          </div>
-
-          <div className="ws-table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Ticket</th>
-                  <th scope="col">Service</th>
-                  <th scope="col">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recent.map((ticket) => (
-                  <tr key={ticket.ticketId}>
-                    <td>
-                      <button className="ws-text-action" type="button" onClick={() => onView(ticket)}>
-                        {ticket.ticketId}
-                      </button>
-                    </td>
-                    <td>{ticket.problemType}</td>
-                    <td><StatusBadge status={ticket.status} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-    </div>
-  );
-}
-
-function AccountForm({ page, registered, notice, onRegister, onSignIn, onPage }) {
-  const [error, setError] = useState("");
-  const registering = page === "register";
-
-  function submit(event) {
-    event.preventDefault();
-    setError("");
-
-    const form = new FormData(event.currentTarget);
-    const email = String(form.get("email") ?? "").trim().toLowerCase();
-
-    if (!registering) {
-      if (registered?.email !== email) {
-        setError("Use your demo registration email or open the demo dashboard.");
-        return;
+    return () => {
+      if (dialog.open) {
+        dialog.close();
       }
 
-      onSignIn(registered);
-      return;
-    }
-
-    const name = String(form.get("name") ?? "").trim();
-    const phone = String(form.get("phone") ?? "").trim();
-    const password = String(form.get("password") ?? "");
-
-    if (!name || !/^\d{10}$/.test(phone)) {
-      setError("Enter your name and a 10-digit mobile number.");
-      return;
-    }
-
-    if (password.length < 8 || password !== form.get("confirmPassword")) {
-      setError("Use at least 8 characters and enter the same password twice.");
-      return;
-    }
-
-    onRegister({ name, email, phone });
-  }
+      document.body.style.overflow =
+        previousOverflow;
+    };
+  }, []);
 
   return (
-    <section className="ws-card ws-account-card">
-      <h1>{registering ? "Create an Account" : "Customer Sign In"}</h1>
-      <p className="ws-muted">
-        Frontend demo. Password fields demonstrate form validation.
-        Passwords are never saved or verified.
-      </p>
+    <dialog
+      ref={dialogRef}
+      className={`cc-modal cc-native-dialog ${
+        wide ? "cc-profile-modal" : ""
+      }`}
+      aria-label={title}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) {
+          return;
+        }
 
-      {notice && <p className="ws-notice" role="status">{notice}</p>}
+        const rect =
+          event.currentTarget.getBoundingClientRect();
 
-      <form className="ws-form" onSubmit={submit}>
-        {registering && (
-          <div className="ws-form-grid">
-            <label>
-              Full name
-              <input name="name" autoComplete="name" maxLength={100} required />
-            </label>
-            <label>
-              Mobile number
-              <input
-                name="phone"
-                type="tel"
-                inputMode="numeric"
-                autoComplete="tel-national"
-                pattern="[0-9]{10}"
-                maxLength={10}
-                required
-              />
-            </label>
-          </div>
-        )}
+        const outside =
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom;
 
-        <label>
-          Email address
-          <input
-            name="email"
-            type="email"
-            autoComplete="email"
-            defaultValue={registering ? "" : registered?.email ?? ""}
-            required
-          />
-        </label>
+        if (outside) {
+          onClose();
+        }
+      }}
+    >
+      <div className="cc-modal-header">
+        <div>
+          <h2>{title}</h2>
+          {subtitle && <p>{subtitle}</p>}
+        </div>
 
-        <label>
-          Password
-          <input
-            name="password"
-            type="password"
-            autoComplete={registering ? "new-password" : "current-password"}
-            minLength={8}
-            required
-          />
-        </label>
-
-        {registering && (
-          <label>
-            Confirm password
-            <input
-              name="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              minLength={8}
-              required
-            />
-          </label>
-        )}
-
-        {error && <p role="alert">{error}</p>}
-        <button className="ws-primary" type="submit">
-          {registering ? "Create Demo Account" : "Sign In to Demo"}
-        </button>
-      </form>
-
-      <div className="ws-actions">
-        <button type="button" onClick={() => onPage(registering ? "signin" : "register")}>
-          {registering ? "Back to Sign In" : "New Customer? Create an Account"}
-        </button>
-        <button type="button" onClick={() => onSignIn(DEMO_CUSTOMER)}>
-          Open Demo Dashboard
+        <button
+          type="button"
+          className="cc-close-btn"
+          aria-label="Close popup"
+          autoFocus
+          onClick={onClose}
+        >
+          <X size={22} />
         </button>
       </div>
-    </section>
+
+      <div className="cc-modal-body">
+        {children}
+      </div>
+
+      <div className="cc-modal-footer">
+        <button
+          type="button"
+          className="cc-cancel-btn"
+          onClick={onClose}
+        >
+          <X size={16} />
+          Cancel
+        </button>
+
+        {footer}
+      </div>
+    </dialog>
   );
 }
 
-function ComplaintForm({ customer, onBook }) {
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+/* ==========================================
+   MAIN CUSTOMER CARE DASHBOARD
+========================================== */
 
-  async function submit(event) {
+function CustomerCareDashboard() {
+
+  const [activePage, setActivePage] =
+    useState("Dashboard");
+
+  const [customers, setCustomers] =
+    useState(initialCustomers);
+
+  const [complaints, setComplaints] =
+    useState(initialComplaints);
+
+  const [followups, setFollowups] =
+    useState([]);
+
+  const [followupFilters, setFollowupFilters] =
+    useState({
+      search: "",
+      status: "All"
+    });
+
+  const [filters, setFilters] =
+    useState({ ...defaultFilters });
+
+  const [ticketSearch, setTicketSearch] =
+    useState("");
+
+  const [customerSearch, setCustomerSearch] =
+    useState("");
+
+  const [phone, setPhone] =
+    useState("");
+
+  const [searchedPhone, setSearchedPhone] =
+    useState("");
+
+  const [searchMessage, setSearchMessage] =
+    useState("");
+
+  const [notification, setNotification] =
+    useState("");
+
+  const [viewCustomer, setViewCustomer] =
+    useState(null);
+
+  const [selectedComplaint, setSelectedComplaint] =
+    useState(null);
+
+  const [pageHistory, setPageHistory] =
+    useState([]);
+
+  const [registration, setRegistration] =
+    useState({
+      key: 0,
+      customer: null,
+      phone: "",
+      context: {}
+    });
+
+  const today = getToday();
+
+  const foundCustomer = customers.find(
+    (item) => item.phone === searchedPhone
+  );
+
+  /* ==========================================
+     RESET REGISTRATION
+  ========================================== */
+
+  function resetRegistration() {
+    setRegistration((previous) => ({
+      key: previous.key + 1,
+      customer: null,
+      phone: "",
+      context: {}
+    }));
+  }
+
+  function clearCustomerSearch() {
+    setPhone("");
+    setSearchedPhone("");
+    setSearchMessage("");
+  }
+
+  /* ==========================================
+     PAGE NAVIGATION
+  ========================================== */
+
+  function changePage(page, options = {}) {
+
+    if (page !== activePage) {
+      setPageHistory((previous) => [
+        ...previous,
+        {
+          page: activePage,
+          filters: { ...filters },
+          ticketSearch,
+          customerSearch,
+          phone,
+          searchedPhone,
+          searchMessage,
+          viewCustomer
+        }
+      ]);
+    }
+
+    setActivePage(page);
+
+    setFilters({
+      ...defaultFilters,
+      ...options
+    });
+
+    setTicketSearch("");
+    setCustomerSearch("");
+
+    clearCustomerSearch();
+
+    setNotification("");
+    setViewCustomer(null);
+    setSelectedComplaint(null);
+
+    resetRegistration();
+  }
+
+  /* ==========================================
+     BACK BUTTON
+  ========================================== */
+
+  function goBack() {
+
+    setViewCustomer(null);
+    setSelectedComplaint(null);
+    setNotification("");
+
+    resetRegistration();
+
+    if (pageHistory.length === 0) {
+
+      setActivePage("Dashboard");
+      setFilters({ ...defaultFilters });
+      setTicketSearch("");
+      setCustomerSearch("");
+
+      clearCustomerSearch();
+
+      return;
+    }
+
+    const previous =
+      pageHistory[pageHistory.length - 1];
+
+    setActivePage(previous.page);
+    setFilters(previous.filters);
+    setTicketSearch(previous.ticketSearch);
+    setCustomerSearch(previous.customerSearch);
+    setPhone(previous.phone);
+    setSearchedPhone(previous.searchedPhone);
+    setSearchMessage(previous.searchMessage);
+    setViewCustomer(previous.viewCustomer || null);
+
+    setPageHistory((items) =>
+      items.slice(0, -1)
+    );
+  }
+
+  /* ==========================================
+     CUSTOMER IDENTIFICATION
+  ========================================== */
+
+  function searchCustomer(event) {
+
     event.preventDefault();
-    if (saving) return;
 
-    const fields = Object.fromEntries(
-      [...new FormData(event.currentTarget)].map(([name, value]) => [name, value.trim()])
+    setSearchedPhone("");
+    setSearchMessage("");
+
+    if (!/^\d{10}$/.test(phone)) {
+      setSearchMessage(
+        "Enter a valid 10-digit mobile number."
+      );
+      return;
+    }
+
+    setSearchedPhone(phone);
+
+    const customer = customers.find(
+      (item) => item.phone === phone
     );
 
-    if (
-      !fields.customerName ||
-      !/^\d{10}$/.test(fields.phone) ||
-      !SERVICES.includes(fields.problemType) ||
-      !fields.preferredDate ||
-      fields.preferredDate < today() ||
-      !fields.address ||
-      !fields.description
-    ) {
-      setError("Enter all details, a 10-digit mobile number, and a valid date.");
-      return;
-    }
-
-    setError("");
-    setSaving(true);
-
-    try {
-      await onBook({
-        ...fields,
-        source: "Online",
-        status: "Waiting Queue",
-        location: fields.address,
-        technician: "",
-        createdDate: new Date().toISOString(),
-      });
-    } catch {
-      setError("Could not save your request. Please try again.");
-    } finally {
-      setSaving(false);
-    }
+    setSearchMessage(
+      customer
+        ? `${customer.channel} customer found.`
+        : "Customer not registered. You can register a new complaint."
+    );
   }
 
-  return (
-    <form className="ws-card ws-form" onSubmit={submit}>
-      <div>
-        <h1>Register Complaint</h1>
-        <p className="ws-muted">
-          Your preferred visit date will be reviewed after the request is assigned.
-        </p>
-      </div>
+  /* ==========================================
+     OPEN COMPLAINT REGISTRATION FORM
+  ========================================== */
 
-      <div className="ws-form-grid">
-        <label>
-          Full name
+  function startComplaint(
+    customer = null,
+    context = {}
+  ) {
+
+    if (activePage !== "New Complaint") {
+      changePage("New Complaint");
+    }
+
+    setRegistration((previous) => ({
+      key: previous.key + 1,
+      customer,
+      phone: customer?.phone || context.phone || "",
+      context: {
+        followupId: context.followupId || "",
+        relatedComplaintId:
+          context.relatedComplaintId || ""
+      }
+    }));
+
+    setViewCustomer(null);
+    setSelectedComplaint(null);
+    setNotification("");
+  }
+
+  /* ==========================================
+     REGISTER CUSTOMER AND COMPLAINT
+  ========================================== */
+
+  function registerComplaint(data) {
+
+    if (!/^\d{10}$/.test(data.phone)) {
+      return "Enter a valid mobile number.";
+    }
+
+    if (
+      !String(data.customerName || "").trim() ||
+      !String(data.address || "").trim() ||
+      !String(data.city || "").trim() ||
+      !data.category ||
+      !String(data.subject || "").trim() ||
+      !String(data.description || "").trim()
+    ) {
+      return "Complete all required fields.";
+    }
+
+    if (!/^\d{6}$/.test(data.pincode)) {
+      return "Enter a valid 6-digit pincode.";
+    }
+
+    if (
+      data.alternatePhone &&
+      !/^\d{10}$/.test(data.alternatePhone)
+    ) {
+      return "Enter a valid alternate mobile number.";
+    }
+
+    if (!["Phone", "Walk-in"].includes(data.source)) {
+      return "Select a valid complaint source.";
+    }
+
+    const existingCustomer = customers.find(
+      (item) => item.phone === data.phone
+    );
+
+    /* VALIDATE FOLLOW-UP REFERENCE */
+
+    if (
+      data.followupId &&
+      (
+        !existingCustomer ||
+        !followups.some(
+          (item) =>
+            item.id === data.followupId &&
+            item.customerId === existingCustomer.id
+        )
+      )
+    ) {
+      return "Invalid related follow-up.";
+    }
+
+    /* VALIDATE PREVIOUS COMPLAINT */
+
+    if (
+      data.relatedComplaintId &&
+      (
+        !existingCustomer ||
+        !complaints.some(
+          (item) =>
+            item.id === data.relatedComplaintId &&
+            item.customerId === existingCustomer.id
+        )
+      )
+    ) {
+      return "Invalid previous complaint reference.";
+    }
+
+    let customer = existingCustomer;
+
+    const isNewCustomer = !existingCustomer;
+
+    /* CREATE NEW CUSTOMER */
+
+    if (isNewCustomer) {
+
+      const nextCustomerNumber =
+        Math.max(
+          0,
+          ...customers.map(
+            (item) =>
+              Number(item.id.split("-")[1])
+          )
+        ) + 1;
+
+      customer = {
+        id: `CUS-${String(nextCustomerNumber)
+          .padStart(3, "0")}`,
+
+        name: data.customerName,
+        phone: data.phone,
+        alternatePhone: data.alternatePhone || "",
+        email: data.email || "",
+        address: data.address,
+        city: data.city,
+        pincode: data.pincode,
+        landmark: data.landmark || "",
+        channel: "Offline",
+        registeredDate: getToday()
+      };
+    }
+
+    /* GENERATE COMPLAINT TICKET */
+
+    const nextTicketNumber =
+      Math.max(
+        1000,
+        ...complaints.map(
+          (item) =>
+            Number(item.id.split("-")[1])
+        )
+      ) + 1;
+
+    const newComplaint = {
+      ...data,
+
+      id: `WS-${nextTicketNumber}`,
+
+      customerId: customer.id,
+      customer: customer.name,
+      customerName: customer.name,
+      phone: customer.phone,
+
+      status: "Unassigned",
+      technician: "",
+      assignmentMethod: "later",
+
+      date: getToday(),
+      createdAt: new Date().toISOString()
+    };
+
+    if (isNewCustomer) {
+
+      setCustomers((previous) => [
+        ...previous,
+        customer
+      ]);
+    }
+
+    setComplaints((previous) => [
+      newComplaint,
+      ...previous
+    ]);
+
+    /* OPEN COMPLAINT TRACKING */
+
+    setActivePage("Complaint Tracking");
+    setFilters({ ...defaultFilters });
+
+    setTicketSearch("");
+    setCustomerSearch("");
+
+    clearCustomerSearch();
+
+    setViewCustomer(null);
+    setSelectedComplaint(null);
+
+    resetRegistration();
+
+    setNotification(
+      isNewCustomer
+        ? `Customer ${customer.id} and complaint ${newComplaint.id} registered successfully.`
+        : `Complaint registered successfully. Ticket ID: ${newComplaint.id}`
+    );
+
+    return "";
+  }
+
+  /* ==========================================
+     DASHBOARD STATISTICS
+  ========================================== */
+
+  const todayComplaints = complaints.filter(
+    (item) => item.date === today
+  );
+
+  const statistics = [
+    {
+      title: "Today's Complaints",
+      value: todayComplaints.length,
+      icon: ClipboardList,
+      color: "blue",
+      page: "Complaint Tracking",
+      options: { date: "Today" }
+    },
+    {
+      title: "Phone Complaints Today",
+      value: todayComplaints.filter(
+        (item) => item.source === "Phone"
+      ).length,
+      icon: Headset,
+      color: "purple",
+      page: "Complaint Tracking",
+      options: {
+        source: "Phone",
+        date: "Today"
+      }
+    },
+    {
+      title: "Walk-in Complaints Today",
+      value: todayComplaints.filter(
+        (item) => item.source === "Walk-in"
+      ).length,
+      icon: UserRound,
+      color: "orange",
+      page: "Complaint Tracking",
+      options: {
+        source: "Walk-in",
+        date: "Today"
+      }
+    },
+    {
+      title: "Online Complaints Today",
+      value: todayComplaints.filter(
+        (item) => item.source === "Online"
+      ).length,
+      icon: Globe,
+      color: "cyan",
+      page: "Complaint Tracking",
+      options: {
+        source: "Online",
+        date: "Today"
+      }
+    },
+    {
+      title: "Total Customers",
+      value: customers.length,
+      icon: Users,
+      color: "blue",
+      page: "Customers"
+    },
+    {
+      title: "Offline Customers",
+      value: customers.filter(
+        (item) => item.channel === "Offline"
+      ).length,
+      icon: UserRound,
+      color: "orange",
+      page: "Customers",
+      options: { channel: "Offline" }
+    },
+    {
+      title: "Online Customers",
+      value: customers.filter(
+        (item) => item.channel === "Online"
+      ).length,
+      icon: UserCheck,
+      color: "cyan",
+      page: "Customers",
+      options: { channel: "Online" }
+    },
+    {
+      title: "Unassigned Complaints",
+      value: complaints.filter(
+        (item) => item.status === "Unassigned"
+      ).length,
+      icon: Clock,
+      color: "orange",
+      page: "Complaint Tracking",
+      options: { status: "Unassigned" }
+    },
+    {
+      title: "Assigned Jobs",
+      value: complaints.filter(
+        (item) => item.status === "Assigned"
+      ).length,
+      icon: UserCheck,
+      color: "blue",
+      page: "Complaint Tracking",
+      options: { status: "Assigned" }
+    },
+    {
+      title: "In Progress",
+      value: complaints.filter(
+        (item) => item.status === "In Progress"
+      ).length,
+      icon: RefreshCw,
+      color: "purple",
+      page: "Complaint Tracking",
+      options: { status: "In Progress" }
+    },
+    {
+      title: "Resolved Today",
+      value: complaints.filter(
+        (item) => item.resolvedDate === today
+      ).length,
+      icon: CheckCircle,
+      color: "green",
+      page: "Complaint Tracking",
+      options: { date: "Resolved Today" }
+    },
+    {
+      title: "Open Follow-ups",
+      value: followups.filter(
+        (item) => item.status !== "Completed"
+      ).length,
+      icon: PhoneCall,
+      color: "purple",
+      page: "Follow-ups"
+    }
+  ];
+
+  /* ==========================================
+     CUSTOMER FILTERS
+  ========================================== */
+
+  const filteredCustomers = customers.filter(
+    (item) => {
+
+      const matchesSearch = [
+        item.id,
+        item.name,
+        item.phone,
+        item.email,
+        item.city
+      ].some((value) =>
+        String(value || "")
+          .toLowerCase()
+          .includes(
+            customerSearch.toLowerCase().trim()
+          )
+      );
+
+      const matchesChannel =
+        filters.channel === "All" ||
+        item.channel === filters.channel;
+
+      return matchesSearch && matchesChannel;
+    }
+  );
+
+  /* ==========================================
+     COMPLAINT FILTERS
+  ========================================== */
+
+  const filteredComplaints = complaints.filter(
+    (item) => {
+
+      const matchesSearch = [
+        item.id,
+        item.customer,
+        item.customerId,
+        item.phone,
+        item.category,
+        item.subject,
+        item.technician,
+        item.source,
+        item.followupId,
+        item.relatedComplaintId
+      ].some((value) =>
+        String(value || "")
+          .toLowerCase()
+          .includes(
+            ticketSearch.toLowerCase().trim()
+          )
+      );
+
+      const matchesStatus =
+        filters.status === "All" ||
+        item.status === filters.status;
+
+      const matchesSource =
+        filters.source === "All" ||
+        item.source === filters.source;
+
+      const matchesDate =
+        filters.date === "All" ||
+        (
+          filters.date === "Today" &&
+          item.date === today
+        ) ||
+        (
+          filters.date === "Resolved Today" &&
+          item.resolvedDate === today
+        );
+
+      return (
+        matchesSearch &&
+        matchesStatus &&
+        matchesSource &&
+        matchesDate
+      );
+    }
+  );
+
+  /* ==========================================
+     SOURCE BADGE
+  ========================================== */
+
+  function sourceBadge(source) {
+
+    return (
+      <span
+        className={`cc-source-badge ${
+          source === "Online"
+            ? "online"
+            : "offline"
+        }`}
+      >
+        {source === "Online" ? (
+          <Globe size={13} />
+        ) : source === "Walk-in" ||
+            source === "Offline" ? (
+          <UserRound size={13} />
+        ) : (
+          <PhoneCall size={13} />
+        )}
+
+        {source}
+      </span>
+    );
+  }
+
+  /* ==========================================
+     CUSTOMER IDENTIFICATION PANEL
+  ========================================== */
+
+  function renderCustomerSearch() {
+
+    return (
+      <section className="cc-panel">
+
+        <h3>Customer Identification</h3>
+
+        <p className="cc-description">
+          Search online and offline customers.
+        </p>
+
+        <form
+          className="cc-search-form"
+          onSubmit={searchCustomer}
+        >
           <input
-            name="customerName"
-            defaultValue={customer.name}
-            autoComplete="name"
-            maxLength={100}
-            required
-          />
-        </label>
-        <label>
-          Mobile number
-          <input
-            name="phone"
             type="tel"
             inputMode="numeric"
-            autoComplete="tel-national"
-            defaultValue={customer.phone}
-            pattern="[0-9]{10}"
             maxLength={10}
-            required
+            aria-label="Mobile number"
+            placeholder="Enter 10-digit mobile number"
+            value={phone}
+            onChange={(event) => {
+              setPhone(
+                event.target.value
+                  .replace(/\D/g, "")
+                  .slice(0, 10)
+              );
+
+              setSearchedPhone("");
+              setSearchMessage("");
+            }}
           />
-        </label>
-        <label>
-          Service type
-          <select name="problemType" defaultValue="" required>
-            <option value="" disabled>Select a service</option>
-            {SERVICES.map((service) => <option key={service}>{service}</option>)}
-          </select>
-        </label>
-        <label>
-          Preferred date
-          <input name="preferredDate" type="date" min={today()} required />
-        </label>
-      </div>
 
-      <label>
-        Service address
-        <textarea name="address" autoComplete="street-address" rows={2} maxLength={300} required />
-      </label>
-      <label>
-        Describe the problem
-        <textarea name="description" rows={4} maxLength={1000} required />
-      </label>
+          <button
+            type="submit"
+            className="cc-primary-btn"
+          >
+            <Search size={18} />
+            Search Customer
+          </button>
 
-      {error && <p role="alert">{error}</p>}
-      <button className="ws-primary" type="submit" disabled={saving}>
-        {saving ? "Submitting…" : "Submit Service Request"}
-      </button>
-    </form>
-  );
-}
+          <button
+            type="button"
+            className="cc-cancel-btn"
+            onClick={clearCustomerSearch}
+          >
+            <X size={16} />
+            Clear
+          </button>
+        </form>
 
-function TicketList({ items, selectedId, onSelect, tracking }) {
-  const ticket = items.find((item) => item.ticketId === selectedId) ?? items[0];
+        {searchMessage && (
+          <div className="cc-search-message">
+            {searchMessage}
+          </div>
+        )}
 
-  return (
-    <section className="ws-card">
-      <h1>{tracking ? "Track Request" : "Service History"}</h1>
+        {foundCustomer && (
+          <div className="cc-customer-result">
 
-      {ticket ? (
-        <>
-          <label className="ws-ticket-picker">
-            Select ticket
-            <select value={ticket.ticketId} onChange={(event) => onSelect(event.target.value)}>
-              {items.map((item) => (
-                <option key={item.ticketId} value={item.ticketId}>
-                  {item.ticketId} · {item.problemType}
-                </option>
-              ))}
-            </select>
-          </label>
+            <div className="cc-customer-avatar">
+              <UserRound size={25} />
+            </div>
 
-          <div className="ws-ticket-details">
-            <h2>{ticket.problemType}</h2>
-            <p><strong>Ticket ID:</strong> {ticket.ticketId}</p>
-            <p><strong>Status:</strong> <StatusBadge status={ticket.status} /></p>
-            {formatDate(ticket.confirmedDate) ? (
+            <div className="cc-customer-result-info">
+
+              <h3>{foundCustomer.name}</h3>
+
               <p>
-                <strong>Confirmed visit:</strong> {formatDate(ticket.confirmedDate)}
-                {ticket.confirmedTime && <> · {ticket.confirmedTime}</>}
+                Customer ID: {foundCustomer.id}
               </p>
-            ) : (
-              <p><strong>Preferred date:</strong> {formatDate(ticket.preferredDate) || "Pending"}</p>
+
+              <p>
+                Mobile: {foundCustomer.phone}
+              </p>
+
+              <p>
+                Email: {foundCustomer.email || "—"}
+              </p>
+
+              <p>
+                {foundCustomer.address},{" "}
+                {foundCustomer.city}
+              </p>
+
+              {sourceBadge(foundCustomer.channel)}
+
+            </div>
+
+            <div className="cc-customer-actions">
+
+              <button
+                type="button"
+                className="cc-secondary-btn"
+                onClick={() =>
+                  setViewCustomer(foundCustomer)
+                }
+              >
+                <Eye size={16} />
+                View Profile
+              </button>
+
+              <button
+                type="button"
+                className="cc-primary-btn"
+                onClick={() =>
+                  startComplaint(foundCustomer)
+                }
+              >
+                <ClipboardPlus size={16} />
+                New Complaint
+              </button>
+
+            </div>
+          </div>
+        )}
+
+        {searchedPhone && !foundCustomer && (
+          <button
+            type="button"
+            className="cc-primary-btn cc-register-link"
+            onClick={() =>
+              startComplaint(null, {
+                phone: searchedPhone
+              })
+            }
+          >
+            <ClipboardPlus size={16} />
+            Register New Customer & Complaint
+          </button>
+        )}
+
+      </section>
+    );
+  }
+
+  /* ==========================================
+     COMPLAINT TABLE
+  ========================================== */
+
+  function renderComplaintTable(records) {
+
+    return (
+      <div className="cc-table-wrapper">
+
+        <table className="cc-table">
+
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Customer</th>
+              <th>Source</th>
+              <th>Service</th>
+              <th>Priority</th>
+              <th>Technician</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            {records.length === 0 && (
+              <tr>
+                <td colSpan={8} className="cc-empty">
+                  No complaints found.
+                </td>
+              </tr>
             )}
-            <p><strong>Technician:</strong> {ticket.technician || "Awaiting assignment"}</p>
-            {ticket.address && <p><strong>Service address:</strong> {ticket.address}</p>}
-            {ticket.description && <p><strong>Reported issue:</strong> {ticket.description}</p>}
+
+            {records.map((item) => (
+
+              <tr key={item.id}>
+
+                <td className="cc-ticket-id">
+                  {item.id}
+                </td>
+
+                <td>{item.customer}</td>
+
+                <td>
+                  {sourceBadge(item.source)}
+                </td>
+
+                <td>{item.category}</td>
+
+                <td>{item.priority}</td>
+
+                <td>
+                  {item.technician || "Not Assigned"}
+                </td>
+
+                <td>
+                  <span
+                    className={`cc-status ${item.status
+                      .toLowerCase()
+                      .replaceAll(" ", "-")}`}
+                  >
+                    {item.status}
+                  </span>
+                </td>
+
+                <td>
+                  <button
+                    type="button"
+                    className="cc-view-btn"
+                    onClick={() =>
+                      setSelectedComplaint(item)
+                    }
+                  >
+                    <Eye size={15} />
+                    View
+                  </button>
+                </td>
+
+              </tr>
+            ))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+    );
+  }
+
+  /* ==========================================
+     DETAILS GRID
+  ========================================== */
+
+  function renderDetails(details) {
+
+    return (
+      <div className="cc-detail-grid">
+
+        {details.map(([label, value]) => (
+
+          <div key={label}>
+
+            <label>{label}</label>
+
+            <strong>
+              {
+                value === "" ||
+                value === null ||
+                value === undefined
+                  ? "—"
+                  : value
+              }
+            </strong>
+
           </div>
 
-          {tracking && <VisitProgress status={ticket.status} />}
-        </>
-      ) : (
-        <p className="ws-muted">
-          {tracking
-            ? "No active requests. Select Register Complaint to get started."
-            : "Completed and cancelled requests will appear here."}
-        </p>
-      )}
-    </section>
-  );
-}
+        ))}
 
-export default function CustomerDashboard({
-  initialPage = "signin",
-  tickets,
-  onCreateTicket,
-}) {
-  const { state } = useLocation();
-  const navigate = useNavigate();
-  const loginCustomer =
-    initialPage === "register" ? null : state?.customerProfile ?? null;
-
-  const [page, setPage] = useState(() => loginCustomer ? "dashboard" : initialPage);
-  const [customer, setCustomer] = useState(() => loginCustomer);
-  const [registered, setRegistered] = useState(null);
-  const [demoTickets, setDemoTickets] = useState(() =>
-    loginCustomer ? readTickets(loginCustomer.email) : []
-  );
-  const [tab, setTab] = useState("overview");
-  const [selectedId, setSelectedId] = useState("");
-  const [notice, setNotice] = useState("");
-
-  const connected = Array.isArray(tickets) && typeof onCreateTicket === "function";
-  const requests = connected ? tickets : demoTickets;
-  const active = requests.filter((ticket) => !isClosed(ticket));
-  const history = requests.filter(isClosed);
-
-  function openPage(nextPage) {
-    setNotice("");
-    setPage(nextPage);
-    window.scrollTo(0, 0);
+      </div>
+    );
   }
 
-  function openTab(nextTab) {
-    setTab(nextTab);
-    openPage("dashboard");
-  }
-
-  function viewTicket(ticket) {
-    setSelectedId(ticket.ticketId);
-    openTab(isClosed(ticket) ? "history" : "track");
-  }
-
-  function register(profile) {
-    setRegistered(profile);
-    openPage("signin");
-    setNotice("Demo account created. Sign in with the email you just entered.");
-  }
-
-  function signIn(profile) {
-    setCustomer(profile);
-    setDemoTickets(readTickets(profile.email));
-    setSelectedId("");
-    openTab("overview");
-  }
-
-  function signOut() {
-    setCustomer(null);
-    setDemoTickets([]);
-    setSelectedId("");
-
-    if (loginCustomer) {
-      navigate("/", { replace: true });
-      return;
-    }
-
-    openPage("signin");
-  }
-
-  async function book(request) {
-    let saved;
-
-    if (connected) {
-      saved = await onCreateTicket(request);
-      if (!saved?.ticketId) throw new Error("The saved ticket has no ID.");
-    } else {
-      const id = crypto.randomUUID().slice(0, 8).toUpperCase();
-      saved = { ...request, ticketId: `WS-DEMO-${id}` };
-
-      const updated = [saved, ...readTickets(customer.email)];
-      localStorage.setItem(`${STORAGE_KEY}:${customer.email}`, JSON.stringify(updated));
-      setDemoTickets(updated);
-    }
-
-    viewTicket(saved);
-    setNotice(`Request submitted. Your ticket ID is ${saved.ticketId}.`);
-  }
+  /* ==========================================
+     MAIN USER INTERFACE
+  ========================================== */
 
   return (
-    <div className="ws-wide-portal">
-      {customer && (
-        <PortalHeader
-          page={page}
-          tab={tab}
-          onTab={openTab}
-          onProfile={() => openPage("profile")}
-          onSignOut={signOut}
-        />
-      )}
+    <div className="cc-layout">
 
-      <main className="ws-wide-inner ws-main">
-        {!customer ? (
-          <AccountForm
-            key={page}
-            page={page}
-            registered={registered}
-            notice={notice}
-            onRegister={register}
-            onSignIn={signIn}
-            onPage={openPage}
-          />
-        ) : page === "profile" ? (
-          <section className="ws-card ws-account-card">
-            <h1>My Profile</h1>
-            <p><strong>Name:</strong> {customer.name}</p>
-            <p><strong>Email:</strong> {customer.email}</p>
-            <p><strong>Mobile:</strong> {customer.phone || "Not provided"}</p>
-            <button type="button" onClick={() => openTab("overview")}>
-              Back to Overview
+      <CustomerCareSidebar
+        activePage={activePage}
+        setActivePage={changePage}
+      />
+
+      <main className="cc-content">
+
+        {/* HEADER */}
+
+        <header className="cc-header">
+
+          <div>
+
+            <span className="cc-breadcrumb">
+              WorkSync / Customer Care / {activePage}
+            </span>
+
+            <h1>
+              {activePage === "Dashboard"
+                ? "Customer Care Dashboard"
+                : activePage}
+            </h1>
+
+            <p>
+              Unified online and offline customer support.
+            </p>
+
+          </div>
+
+          <div className="cc-agent-profile">
+
+            <div className="cc-agent-avatar">
+              <Headset size={23} />
+            </div>
+
+            <div>
+              <strong>Support Agent</strong>
+              <small>Customer Care</small>
+            </div>
+
+          </div>
+
+        </header>
+
+        {/* BACK BUTTON */}
+
+        {activePage !== "Dashboard" && (
+
+          <div className="cc-back-bar">
+
+            <button
+              type="button"
+              className="cc-back-btn"
+              onClick={goBack}
+            >
+              <ArrowLeft size={18} />
+              Back
             </button>
-          </section>
-        ) : (
-          <>
-            {notice && <p className="ws-notice" role="status">{notice}</p>}
 
-            {tab === "overview" ? (
-              <Overview
-                customer={customer}
-                requests={requests}
-                active={active}
-                onTab={openTab}
-                onView={viewTicket}
-              />
-            ) : tab === "book" ? (
-              <ComplaintForm customer={customer} onBook={book} />
-            ) : (
-              <TicketList
-                items={tab === "track" ? active : history}
-                selectedId={selectedId}
-                onSelect={setSelectedId}
-                tracking={tab === "track"}
-              />
-            )}
-          </>
+            <button
+              type="button"
+              className="cc-back-btn"
+              onClick={() =>
+                changePage("Dashboard")
+              }
+            >
+              Dashboard
+            </button>
+
+          </div>
+
         )}
+
+        {/* NOTIFICATION */}
+
+        {notification && (
+
+          <div
+            className="cc-notification"
+            role="status"
+          >
+
+            <span>{notification}</span>
+
+            <button
+              type="button"
+              className="cc-notification-close"
+              aria-label="Dismiss notification"
+              onClick={() => setNotification("")}
+            >
+              <X size={18} />
+            </button>
+
+          </div>
+
+        )}
+
+        {/* =================================
+            DASHBOARD
+        ================================= */}
+
+        {activePage === "Dashboard" && (
+
+          <>
+
+            <section className="cc-welcome">
+
+              <div>
+
+                <span>
+                  CUSTOMER SUPPORT WORKSPACE
+                </span>
+
+                <h2>Every Customer Matters.</h2>
+
+                <p>
+                  Manage phone, walk-in and online
+                  complaints from one unified
+                  customer service platform.
+                </p>
+
+                <div className="cc-date">
+
+                  <CalendarDays size={16} />
+
+                  {new Date().toLocaleDateString(
+                    "en-IN",
+                    {
+                      weekday: "long",
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric"
+                    }
+                  )}
+
+                </div>
+
+              </div>
+
+              <Headset
+                size={85}
+                strokeWidth={1.2}
+                className="cc-welcome-icon"
+              />
+
+            </section>
+
+            {/* STATISTICS */}
+
+            <div className="cc-stats-grid cc-expanded-stats">
+
+              {statistics.map((item) => (
+
+                <button
+                  type="button"
+                  className="cc-stat-card"
+                  key={item.title}
+                  onClick={() =>
+                    changePage(
+                      item.page,
+                      item.options
+                    )
+                  }
+                >
+
+                  <div className="cc-stat-top">
+
+                    <span>{item.title}</span>
+
+                    <div
+                      className={`cc-stat-icon ${item.color}`}
+                    >
+                      <item.icon size={23} />
+                    </div>
+
+                  </div>
+
+                  <h2>{item.value}</h2>
+
+                  <div className="cc-stat-bottom">
+                    View Details
+                    <ArrowRight size={14} />
+                  </div>
+
+                </button>
+
+              ))}
+
+            </div>
+
+            {/* SUPPORT CHANNELS */}
+
+            <div className="cc-channel-grid">
+
+              <section className="cc-panel cc-channel-card">
+
+                <Headset size={30} />
+
+                <div>
+                  <h3>Phone & Walk-in Support</h3>
+
+                  <p>
+                    Register complaints from new
+                    and existing customers.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="cc-primary-btn"
+                  onClick={() => startComplaint()}
+                >
+                  <ClipboardPlus size={17} />
+                  Register Complaint
+                </button>
+
+              </section>
+
+              <section className="cc-panel cc-channel-card">
+
+                <Globe size={30} />
+
+                <div>
+                  <h3>Online Support</h3>
+
+                  <p>
+                    Customer portal service requests.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="cc-primary-btn"
+                  onClick={() =>
+                    changePage("Complaint Tracking", {
+                      source: "Online"
+                    })
+                  }
+                >
+                  View Online Requests
+                </button>
+
+              </section>
+
+            </div>
+
+            {renderCustomerSearch()}
+
+            {/* RECENT COMPLAINTS */}
+
+            <section className="cc-panel">
+
+              <div className="cc-panel-header">
+
+                <div>
+
+                  <h3>Recent Complaints</h3>
+
+                  <p className="cc-description">
+                    Phone, walk-in and online complaints.
+                  </p>
+
+                </div>
+
+                <button
+                  type="button"
+                  className="cc-secondary-btn"
+                  onClick={() =>
+                    changePage("Complaint Tracking")
+                  }
+                >
+                  View All
+                  <ArrowRight size={16} />
+                </button>
+
+              </div>
+
+              {renderComplaintTable(
+                complaints.slice(0, 5)
+              )}
+
+            </section>
+
+          </>
+
+        )}
+
+        {/* =================================
+            NEW COMPLAINT REGISTRATION
+        ================================= */}
+
+        {activePage === "New Complaint" && (
+
+          <CustomerCareComplaintForm
+            key={registration.key}
+            customers={customers}
+            initialCustomer={registration.customer}
+            initialPhone={registration.phone}
+            context={registration.context}
+            onClose={goBack}
+            onSave={registerComplaint}
+          />
+
+        )}
+
+        {/* =================================
+            CUSTOMERS
+        ================================= */}
+
+        {activePage === "Customers" && (
+
+          <>
+
+            {renderCustomerSearch()}
+
+            <section className="cc-panel">
+
+              <div className="cc-panel-header">
+
+                <div>
+
+                  <h3>All Registered Customers</h3>
+
+                  <p className="cc-description">
+                    View online and offline customer profiles.
+                  </p>
+
+                </div>
+
+                <button
+                  type="button"
+                  className="cc-primary-btn"
+                  onClick={() => startComplaint()}
+                >
+                  <ClipboardPlus size={17} />
+                  New Customer & Complaint
+                </button>
+
+              </div>
+
+              {/* CUSTOMER FILTERS */}
+
+              <div className="cc-customer-filters">
+
+                <input
+                  placeholder="Search name, ID, email or mobile..."
+                  aria-label="Search customers"
+                  value={customerSearch}
+                  onChange={(event) =>
+                    setCustomerSearch(event.target.value)
+                  }
+                />
+
+                <select
+                  aria-label="Registration channel"
+                  value={filters.channel}
+                  onChange={(event) =>
+                    setFilters({
+                      ...filters,
+                      channel: event.target.value
+                    })
+                  }
+                >
+
+                  <option value="All">
+                    All Customers
+                  </option>
+
+                  <option value="Online">
+                    Online Customers
+                  </option>
+
+                  <option value="Offline">
+                    Offline Customers
+                  </option>
+
+                </select>
+
+                <button
+                  type="button"
+                  className="cc-secondary-btn"
+                  onClick={() => {
+
+                    setCustomerSearch("");
+
+                    setFilters({
+                      ...filters,
+                      channel: "All"
+                    });
+
+                  }}
+                >
+                  <RefreshCw size={15} />
+                  Reset
+                </button>
+
+              </div>
+
+              <p className="cc-description">
+                Showing {filteredCustomers.length} of{" "}
+                {customers.length} customers
+              </p>
+
+              <div className="cc-table-wrapper">
+
+                <table className="cc-table">
+
+                  <thead>
+                    <tr>
+                      <th>Customer ID</th>
+                      <th>Name</th>
+                      <th>Mobile</th>
+                      <th>Email</th>
+                      <th>Registration</th>
+                      <th>City</th>
+                      <th>Complaints</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+
+                    {filteredCustomers.length === 0 && (
+
+                      <tr>
+                        <td
+                          colSpan={8}
+                          className="cc-empty"
+                        >
+                          No customers found.
+                        </td>
+                      </tr>
+
+                    )}
+
+                    {filteredCustomers.map((item) => (
+
+                      <tr key={item.id}>
+
+                        <td className="cc-ticket-id">
+                          {item.id}
+                        </td>
+
+                        <td>{item.name}</td>
+
+                        <td>{item.phone}</td>
+
+                        <td>{item.email || "—"}</td>
+
+                        <td>
+                          {sourceBadge(item.channel)}
+                        </td>
+
+                        <td>{item.city}</td>
+
+                        <td>
+                          {complaints.filter(
+                            (job) =>
+                              job.customerId === item.id
+                          ).length}
+                        </td>
+
+                        <td>
+
+                          <button
+                            type="button"
+                            className="cc-view-btn"
+                            onClick={() =>
+                              setViewCustomer(item)
+                            }
+                          >
+                            <Eye size={15} />
+                            View Profile
+                          </button>
+
+                        </td>
+
+                      </tr>
+
+                    ))}
+
+                  </tbody>
+
+                </table>
+
+              </div>
+
+            </section>
+
+          </>
+
+        )}
+
+        {/* =================================
+            COMPLAINT TRACKING
+        ================================= */}
+
+        {activePage === "Complaint Tracking" && (
+
+          <section className="cc-panel">
+
+            <div className="cc-panel-header">
+
+              <div>
+
+                <h3>Unified Complaint Tracking</h3>
+
+                <p className="cc-description">
+                  Track complaints from all customer channels.
+                </p>
+
+              </div>
+
+              <button
+                type="button"
+                className="cc-primary-btn"
+                onClick={() => startComplaint()}
+              >
+                <ClipboardPlus size={17} />
+                New Complaint
+              </button>
+
+            </div>
+
+            {/* COMPLAINT FILTERS */}
+
+            <div className="cc-all-filters">
+
+              <input
+                placeholder="Search ticket, customer, mobile..."
+                aria-label="Search complaints"
+                value={ticketSearch}
+                onChange={(event) =>
+                  setTicketSearch(event.target.value)
+                }
+              />
+
+              <select
+                aria-label="Complaint source"
+                value={filters.source}
+                onChange={(event) =>
+                  setFilters({
+                    ...filters,
+                    source: event.target.value
+                  })
+                }
+              >
+
+                <option value="All">
+                  All Sources
+                </option>
+
+                <option value="Phone">
+                  Phone Complaints
+                </option>
+
+                <option value="Walk-in">
+                  Walk-in Complaints
+                </option>
+
+                <option value="Online">
+                  Online Complaints
+                </option>
+
+              </select>
+
+              <select
+                aria-label="Complaint status"
+                value={filters.status}
+                onChange={(event) =>
+                  setFilters({
+                    ...filters,
+                    status: event.target.value
+                  })
+                }
+              >
+
+                {complaintStatuses.map((status) => (
+
+                  <option
+                    key={status}
+                    value={status}
+                  >
+                    {status === "All"
+                      ? "All Status"
+                      : status}
+                  </option>
+
+                ))}
+
+              </select>
+
+              <select
+                aria-label="Date filter"
+                value={filters.date}
+                onChange={(event) =>
+                  setFilters({
+                    ...filters,
+                    date: event.target.value
+                  })
+                }
+              >
+
+                <option value="All">
+                  All Dates
+                </option>
+
+                <option value="Today">
+                  Registered Today
+                </option>
+
+                <option value="Resolved Today">
+                  Resolved Today
+                </option>
+
+              </select>
+
+              <button
+                type="button"
+                className="cc-secondary-btn"
+                onClick={() => {
+
+                  setTicketSearch("");
+
+                  setFilters({
+                    ...defaultFilters
+                  });
+
+                }}
+              >
+                <RefreshCw size={15} />
+                Reset
+              </button>
+
+            </div>
+
+            <p className="cc-description">
+              Showing {filteredComplaints.length} of{" "}
+              {complaints.length} complaints
+            </p>
+
+            {renderComplaintTable(filteredComplaints)}
+
+          </section>
+
+        )}
+
+        {/* =================================
+            CUSTOMER FOLLOW-UPS
+        ================================= */}
+
+        {activePage === "Follow-ups" && (
+
+          <CustomerFollowups
+            customers={customers}
+            complaints={complaints}
+            followups={followups}
+            setFollowups={setFollowups}
+            Modal={SafeModal}
+            filters={followupFilters}
+            setFilters={setFollowupFilters}
+            onNewComplaint={startComplaint}
+            onOpenComplaint={() =>
+              startComplaint()
+            }
+          />
+
+        )}
+
+        {/* =================================
+            EMPLOYEE-SPECIFIC MODULES
+            BACKEND INTEGRATION STAGE
+        ================================= */}
+
+        {[
+          "My Performance",
+          "My Attendance",
+          "My Profile"
+        ].includes(activePage) && (
+
+          <section className="cc-panel cc-placeholder">
+
+            <Headset size={50} />
+
+            <h2>{activePage}</h2>
+
+            <p>
+              This module will be connected to your
+              individual employee ID during
+              backend integration.
+            </p>
+
+            <div className="cc-placeholder-actions">
+
+              <button
+                type="button"
+                className="cc-cancel-btn"
+                onClick={goBack}
+              >
+                <ArrowLeft size={17} />
+                Back
+              </button>
+
+              <button
+                type="button"
+                className="cc-primary-btn"
+                onClick={() =>
+                  changePage("Dashboard")
+                }
+              >
+                Back to Dashboard
+              </button>
+
+            </div>
+
+          </section>
+
+        )}
+
+        <footer className="cc-footer">
+          WorkSync Enterprise | Customer Care | Demo Data
+        </footer>
+
       </main>
 
-      {customer && page === "dashboard" && <PortalFooter />}
+      {/* ==========================================
+          CUSTOMER PROFILE POPUP
+      ========================================== */}
+
+      {viewCustomer && !selectedComplaint && (
+
+        <SafeModal
+          key="customer-profile"
+          title="Customer Profile"
+          subtitle={viewCustomer.id}
+          wide={true}
+          onClose={() =>
+            setViewCustomer(null)
+          }
+          footer={
+            <button
+              type="button"
+              className="cc-primary-btn"
+              onClick={() =>
+                startComplaint(viewCustomer)
+              }
+            >
+              <ClipboardPlus size={16} />
+              Register Complaint
+            </button>
+          }
+        >
+
+          <div className="cc-profile-summary">
+
+            <div className="cc-customer-avatar">
+              <UserRound size={28} />
+            </div>
+
+            <div>
+
+              <h2>{viewCustomer.name}</h2>
+
+              {sourceBadge(viewCustomer.channel)}
+
+            </div>
+
+          </div>
+
+          {renderDetails([
+            ["Customer ID", viewCustomer.id],
+
+            ["Mobile Number", viewCustomer.phone],
+
+            ["Alternate Mobile", viewCustomer.alternatePhone],
+
+            ["Email", viewCustomer.email],
+
+            ["Registration Channel", viewCustomer.channel],
+
+            ["Registered Date", viewCustomer.registeredDate],
+
+            ["City", viewCustomer.city],
+
+            ["Address", viewCustomer.address],
+
+            ["Pincode", viewCustomer.pincode],
+
+            ["Landmark", viewCustomer.landmark],
+
+            [
+              "Total Complaints",
+              complaints.filter(
+                (item) =>
+                  item.customerId === viewCustomer.id
+              ).length
+            ],
+
+            [
+              "Total Follow-ups",
+              followups.filter(
+                (item) =>
+                  item.customerId === viewCustomer.id
+              ).length
+            ]
+          ])}
+
+          <h3 className="cc-history-title">
+            Customer Complaint History
+          </h3>
+
+          {renderComplaintTable(
+            complaints.filter(
+              (item) =>
+                item.customerId === viewCustomer.id
+            )
+          )}
+
+          <h3 className="cc-history-title">
+            Customer Follow-up History
+          </h3>
+
+          <div className="cc-table-wrapper">
+
+            <table className="cc-table">
+
+              <thead>
+
+                <tr>
+                  <th>Follow-up ID</th>
+                  <th>Reason</th>
+                  <th>Scheduled Time</th>
+                  <th>Status</th>
+                  <th>Outcome</th>
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                {followups.filter(
+                  (item) =>
+                    item.customerId === viewCustomer.id
+                ).length === 0 && (
+
+                  <tr>
+
+                    <td
+                      colSpan={5}
+                      className="cc-empty"
+                    >
+                      No follow-up history found.
+                    </td>
+
+                  </tr>
+
+                )}
+
+                {followups
+                  .filter(
+                    (item) =>
+                      item.customerId === viewCustomer.id
+                  )
+                  .map((item) => (
+
+                    <tr key={item.id}>
+
+                      <td className="cc-ticket-id">
+                        {item.id}
+                      </td>
+
+                      <td>{item.reason}</td>
+
+                      <td>
+                        {new Date(item.dueAt)
+                          .toLocaleString("en-IN")}
+                      </td>
+
+                      <td>
+                        {item.status === "Completed"
+                          ? "Completed"
+                          : new Date(item.dueAt).getTime()
+                            <= Date.now()
+                            ? "Missed"
+                            : "Pending"}
+                      </td>
+
+                      <td>
+                        {item.outcome || "—"}
+                      </td>
+
+                    </tr>
+
+                  ))}
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <div className="cc-readonly">
+
+            <ShieldCheck size={20} />
+
+            Customer record displayed for support purposes.
+
+          </div>
+
+        </SafeModal>
+
+      )}
+
+      {/* ==========================================
+          COMPLAINT DETAILS POPUP
+      ========================================== */}
+
+      {selectedComplaint && (
+
+        <SafeModal
+          key="complaint-details"
+          title="Complaint Details"
+          subtitle={selectedComplaint.id}
+          wide={true}
+          onClose={() =>
+            setSelectedComplaint(null)
+          }
+          footer={
+            viewCustomer && (
+
+              <button
+                type="button"
+                className="cc-secondary-btn"
+                onClick={() =>
+                  setSelectedComplaint(null)
+                }
+              >
+                <ArrowLeft size={16} />
+                Back to Customer Profile
+              </button>
+
+            )
+          }
+        >
+
+          {renderDetails([
+
+            ["Ticket ID", selectedComplaint.id],
+
+            ["Customer Name", selectedComplaint.customer],
+
+            ["Customer ID", selectedComplaint.customerId],
+
+            ["Mobile Number", selectedComplaint.phone],
+
+            ["Alternate Mobile", selectedComplaint.alternatePhone],
+
+            ["Email Address", selectedComplaint.email],
+
+            ["Complaint Source", selectedComplaint.source],
+
+            ["Service Category", selectedComplaint.category],
+
+            ["Priority", selectedComplaint.priority],
+
+            ["Registered Date", selectedComplaint.date],
+
+            ["Service Address", selectedComplaint.address],
+
+            ["City", selectedComplaint.city],
+
+            ["Pincode", selectedComplaint.pincode],
+
+            ["Landmark", selectedComplaint.landmark],
+
+            [
+              "Preferred Service Date",
+              selectedComplaint.serviceDate ||
+                "Not Scheduled"
+            ],
+
+            [
+              "Preferred Service Time",
+              selectedComplaint.serviceTime ||
+                "Not Specified"
+            ],
+
+            [
+              "Technician",
+              selectedComplaint.technician ||
+                "Not Assigned"
+            ],
+
+            [
+              "Assignment Method",
+              selectedComplaint.assignmentMethod === "later"
+                ? "Pending Dispatcher Assignment"
+                : selectedComplaint.assignmentMethod ||
+                  "Pending"
+            ],
+
+            [
+              "Current Status",
+              selectedComplaint.status
+            ],
+
+            [
+              "Related Follow-up",
+              selectedComplaint.followupId || "—"
+            ],
+
+            [
+              "Previous Complaint",
+              selectedComplaint.relatedComplaintId || "—"
+            ]
+
+          ])}
+
+          <div className="cc-complaint-description">
+
+            <h3>{selectedComplaint.subject}</h3>
+
+            <p>{selectedComplaint.description}</p>
+
+          </div>
+
+          <div className="cc-readonly">
+
+            <ShieldCheck size={20} />
+
+            Original complaint record is read-only.
+
+          </div>
+
+        </SafeModal>
+
+      )}
+
     </div>
   );
 }
+
+export default CustomerCareDashboard;
