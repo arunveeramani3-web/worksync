@@ -1,6 +1,13 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
 import AdminSidebar from "../components/AdminSidebar";
+
+import {
+  API_BASE_URL,
+  getAdminAuthorization,
+  clearAdminAuth
+} from "../services/adminAuth";
 
 import {
   BarChart,
@@ -34,17 +41,6 @@ import {
   CheckCircle,
   ShieldCheck
 } from "lucide-react";
-
-// ==========================================
-// BUSINESS TOTALS
-// ==========================================
-
-const workforce = {
-  total: 0,
-  present: 0,
-  absent: 0,
-  leave: 0
-};
 
 const jobs = {
   completed: 0,
@@ -83,15 +79,7 @@ const jobData = [
 
 const recentJobs = [];
 
-// ==========================================
-// MANAGEMENT ALERTS
-// ==========================================
-
 const managementAlerts = [];
-
-// ==========================================
-// QUICK ACCESS MODULES
-// ==========================================
 
 const quickActions = [
   {
@@ -124,25 +112,145 @@ function formatMoney(value) {
   return `₹${value.toLocaleString("en-IN")}`;
 }
 
-// ==========================================
-// ADMIN DASHBOARD
-// ==========================================
-
 function AdminDashboard() {
+
+  const navigate = useNavigate();
 
   const [showNotifications, setShowNotifications] =
     useState(false);
+
+  const [employeeCount, setEmployeeCount] =
+    useState(null);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [error, setError] =
+    useState("");
+
+  const [reload, setReload] =
+    useState(0);
+
+  // Fetch Employee Count From Backend
+
+  useEffect(() => {
+
+    const controller = new AbortController();
+
+    const fetchEmployeeCount = async () => {
+
+      setLoading(true);
+      setError("");
+
+      try {
+
+        const authorization = getAdminAuthorization();
+
+        if (!authorization) {
+
+          navigate("/", { replace: true });
+          return;
+
+        }
+
+        const response = await fetch(
+          `${API_BASE_URL}/employees/count`,
+          {
+            method: "GET",
+
+            headers: {
+              Authorization: authorization,
+              Accept: "application/json"
+            },
+
+            credentials: "omit",
+            cache: "no-store",
+            signal: controller.signal
+          }
+        );
+
+        if (controller.signal.aborted) return;
+
+        if (response.status === 401) {
+
+          clearAdminAuth();
+
+          navigate("/", { replace: true });
+
+          return;
+
+        }
+
+        if (response.status === 403) {
+
+          throw new Error("Access denied");
+
+        }
+
+        if (!response.ok) {
+
+          throw new Error(
+            "Unable to retrieve employee count"
+          );
+
+        }
+
+        const count = await response.json();
+
+        if (controller.signal.aborted) return;
+
+        if (
+          typeof count !== "number" ||
+          !Number.isInteger(count) ||
+          count < 0
+        ) {
+
+          throw new Error("Invalid employee count");
+
+        }
+
+        setEmployeeCount(count);
+
+      } catch (exception) {
+
+        if (controller.signal.aborted) return;
+
+        setEmployeeCount(null);
+
+        setError(
+          exception.message ||
+          "Unable to connect to server"
+        );
+
+      } finally {
+
+        if (!controller.signal.aborted) {
+
+          setLoading(false);
+
+        }
+
+      }
+
+    };
+
+    fetchEmployeeCount();
+
+    return () => controller.abort();
+
+  }, [navigate, reload]);
+
+  const workforce = {
+    total: employeeCount,
+    present: 0,
+    absent: 0,
+    leave: 0
+  };
 
   const totalJobs =
     jobs.completed +
     jobs.inProgress +
     jobs.unassigned;
-
-  const attendanceRate = workforce.total
-    ? Math.round(
-        (workforce.present / workforce.total) * 100
-      )
-    : 0;
 
   const totalExpenses =
     finance.equipment +
@@ -173,8 +281,19 @@ function AdminDashboard() {
   const statistics = [
     {
       title: "Total Employees",
-      value: workforce.total,
-      description: "Registered workforce",
+
+      value: loading
+        ? "..."
+        : error
+          ? "—"
+          : workforce.total ?? "—",
+
+      description: loading
+        ? "Loading workforce..."
+        : error
+          ? "Unable to load employee count"
+          : "Registered workforce",
+
       icon: Users,
       color: "blue",
       path: "/admin/employees"
@@ -190,7 +309,7 @@ function AdminDashboard() {
     {
       title: "Present Today",
       value: workforce.present,
-      description: `${attendanceRate}% attendance rate`,
+      description: "Attendance integration pending",
       icon: UserCheck,
       color: "green",
       path: "/admin/attendance"
@@ -213,10 +332,6 @@ function AdminDashboard() {
 
       <main className="admin-content executive-dashboard">
 
-        {/* =================================
-            DASHBOARD HEADER
-        ================================= */}
-
         <header className="ad-header">
 
           <div>
@@ -228,14 +343,13 @@ function AdminDashboard() {
             <h1>Executive Dashboard</h1>
 
             <p>
-              Monitor your company operations and business performance.
+              Monitor your company operations and
+              business performance.
             </p>
 
           </div>
 
           <div className="ad-header-actions">
-
-            {/* NOTIFICATIONS */}
 
             <div className="ad-notification-wrapper">
 
@@ -245,12 +359,17 @@ function AdminDashboard() {
                 aria-label="Management notifications"
                 aria-expanded={showNotifications}
                 onClick={() =>
-                  setShowNotifications(!showNotifications)
+                  setShowNotifications(prev => !prev)
                 }
               >
+
                 <Bell size={21} />
 
-                <span className="ad-notification-dot" />
+                {managementAlerts.length > 0 && (
+
+                  <span className="ad-notification-dot" />
+
+                )}
 
               </button>
 
@@ -259,26 +378,46 @@ function AdminDashboard() {
                 <div className="ad-notification-panel">
 
                   <div className="ad-notification-header">
+
                     <h3>Notifications</h3>
-                    <span>{managementAlerts.length} alerts</span>
+
+                    <span>
+                      {managementAlerts.length} alerts
+                    </span>
+
                   </div>
 
-                  {managementAlerts.map((alert) => (
+                  {managementAlerts.length === 0 && (
+
+                    <p style={{ padding: "15px" }}>
+                      No new notifications.
+                    </p>
+
+                  )}
+
+                  {managementAlerts.map(alert => (
 
                     <Link
                       key={alert.title}
                       to={alert.path}
                       className="ad-notification-item"
-                      onClick={() => setShowNotifications(false)}
+                      onClick={() =>
+                        setShowNotifications(false)
+                      }
                     >
 
-                      <div className={`ad-alert-icon ${alert.color}`}>
+                      <div
+                        className={`ad-alert-icon ${alert.color}`}
+                      >
                         <alert.icon size={17} />
                       </div>
 
                       <div>
+
                         <strong>{alert.title}</strong>
+
                         <p>{alert.description}</p>
+
                       </div>
 
                     </Link>
@@ -291,8 +430,6 @@ function AdminDashboard() {
 
             </div>
 
-            {/* ADMIN PROFILE */}
-
             <Link
               to="/admin/settings"
               className="ad-profile"
@@ -301,8 +438,11 @@ function AdminDashboard() {
               <div className="ad-avatar">A</div>
 
               <div className="ad-profile-details">
+
                 <strong>Admin</strong>
+
                 <span>Administrator</span>
+
               </div>
 
               <ChevronRight size={16} />
@@ -312,10 +452,6 @@ function AdminDashboard() {
           </div>
 
         </header>
-
-        {/* =================================
-            EXECUTIVE WELCOME SECTION
-        ================================= */}
 
         <section className="ad-welcome">
 
@@ -355,13 +491,54 @@ function AdminDashboard() {
 
         </section>
 
-        {/* =================================
-            STATISTICS CARDS
-        ================================= */}
+        {error && (
+
+          <div
+            role="alert"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: "12px",
+              padding: "15px",
+              marginBottom: "18px",
+              background: "#fef2f2",
+              border: "1px solid #fecaca",
+              borderRadius: "10px",
+              color: "#b91c1c"
+            }}
+          >
+
+            <span>
+              Employee count: {error}
+            </span>
+
+            <button
+              type="button"
+              onClick={() =>
+                setReload(prev => prev + 1)
+              }
+              disabled={loading}
+              style={{
+                border: "none",
+                padding: "8px 15px",
+                background: "#dc2626",
+                color: "#ffffff",
+                borderRadius: "6px",
+                cursor: "pointer"
+              }}
+            >
+              Retry
+            </button>
+
+          </div>
+
+        )}
 
         <div className="ad-stat-grid">
 
-          {statistics.map((item) => (
+          {statistics.map(item => (
 
             <Link
               key={item.title}
@@ -373,8 +550,12 @@ function AdminDashboard() {
 
                 <span>{item.title}</span>
 
-                <div className={`ad-stat-icon ${item.color}`}>
+                <div
+                  className={`ad-stat-icon ${item.color}`}
+                >
+
                   <item.icon size={21} />
+
                 </div>
 
               </div>
@@ -395,10 +576,6 @@ function AdminDashboard() {
 
         </div>
 
-        {/* =================================
-            FINANCIAL OVERVIEW
-        ================================= */}
-
         <section className="ad-panel ad-finance-panel">
 
           <div className="ad-panel-header">
@@ -407,7 +584,9 @@ function AdminDashboard() {
 
               <h3>Financial Overview</h3>
 
-              <p>Service earnings and expenses · {currentMonth}</p>
+              <p>
+                Service earnings and expenses · {currentMonth}
+              </p>
 
             </div>
 
@@ -415,8 +594,11 @@ function AdminDashboard() {
               to="/admin/reports"
               className="ad-text-link"
             >
+
               View Reports
+
               <ArrowRight size={15} />
+
             </Link>
 
           </div>
@@ -426,8 +608,11 @@ function AdminDashboard() {
             <div className="ad-finance-item">
 
               <div className="ad-finance-label">
+
                 <IndianRupee size={19} />
+
                 Service Revenue
+
               </div>
 
               <h2>{formatMoney(finance.revenue)}</h2>
@@ -439,8 +624,11 @@ function AdminDashboard() {
             <div className="ad-finance-item">
 
               <div className="ad-finance-label">
+
                 <Receipt size={19} />
+
                 Total Expenses
+
               </div>
 
               <h2>{formatMoney(totalExpenses)}</h2>
@@ -452,8 +640,11 @@ function AdminDashboard() {
             <div className="ad-finance-item ad-profit">
 
               <div className="ad-finance-label">
+
                 <TrendingUp size={19} />
+
                 Estimated Profit
+
               </div>
 
               <h2>{formatMoney(estimatedProfit)}</h2>
@@ -466,36 +657,39 @@ function AdminDashboard() {
 
         </section>
 
-        {/* =================================
-            WORKFORCE & SERVICE CHARTS
-        ================================= */}
-
         <div className="ad-charts-grid">
-
-          {/* ATTENDANCE CHART */}
 
           <section className="ad-panel">
 
             <div className="ad-panel-header">
 
               <div>
+
                 <h3>Weekly Attendance</h3>
+
                 <p>Working-week attendance</p>
+
               </div>
 
               <Link
                 to="/admin/attendance"
                 className="ad-text-link"
               >
+
                 Details
+
                 <ArrowUpRight size={15} />
+
               </Link>
 
             </div>
 
             <div className="ad-attendance-chart">
 
-              <ResponsiveContainer width="100%" height={190}>
+              <ResponsiveContainer
+                width="100%"
+                height={190}
+              >
 
                 <BarChart
                   data={attendanceData}
@@ -524,7 +718,11 @@ function AdminDashboard() {
                   />
 
                   <YAxis
-                    domain={[0, workforce.total]}
+                    domain={[
+                      0,
+                      Math.max(1, workforce.total ?? 0)
+                    ]}
+                    allowDecimals={false}
                     axisLine={false}
                     tickLine={false}
                     tick={{
@@ -559,44 +757,60 @@ function AdminDashboard() {
             <div className="ad-attendance-summary">
 
               <div>
+
                 <span className="ad-small-dot green" />
+
                 Present
+
                 <strong>{workforce.present}</strong>
+
               </div>
 
               <div>
+
                 <span className="ad-small-dot red" />
+
                 Absent
+
                 <strong>{workforce.absent}</strong>
+
               </div>
 
               <div>
+
                 <span className="ad-small-dot orange" />
+
                 On Leave
+
                 <strong>{workforce.leave}</strong>
+
               </div>
 
             </div>
 
           </section>
 
-          {/* JOB STATUS CHART */}
-
           <section className="ad-panel">
 
             <div className="ad-panel-header">
 
               <div>
+
                 <h3>Service Operations</h3>
+
                 <p>Overall job distribution</p>
+
               </div>
 
               <Link
                 to="/admin/jobs"
                 className="ad-text-link"
               >
+
                 Details
+
                 <ArrowUpRight size={15} />
+
               </Link>
 
             </div>
@@ -605,7 +819,10 @@ function AdminDashboard() {
 
               <div className="ad-donut">
 
-                <ResponsiveContainer width="100%" height={190}>
+                <ResponsiveContainer
+                  width="100%"
+                  height={190}
+                >
 
                   <PieChart>
 
@@ -621,7 +838,7 @@ function AdminDashboard() {
                       stroke="none"
                     >
 
-                      {jobData.map((item) => (
+                      {jobData.map(item => (
 
                         <Cell
                           key={item.name}
@@ -650,7 +867,7 @@ function AdminDashboard() {
 
               <div className="ad-job-legend">
 
-                {jobData.map((item) => (
+                {jobData.map(item => (
 
                   <div
                     className="ad-legend-item"
@@ -683,11 +900,13 @@ function AdminDashboard() {
               <span>Job completion rate</span>
 
               <strong>
+
                 {totalJobs
                   ? Math.round(
                       (jobs.completed / totalJobs) * 100
                     )
                   : 0}%
+
               </strong>
 
             </div>
@@ -696,25 +915,29 @@ function AdminDashboard() {
 
         </div>
 
-        {/* =================================
-            RECENT SERVICE REQUESTS
-        ================================= */}
-
         <section className="ad-panel ad-recent-jobs">
 
           <div className="ad-panel-header">
 
             <div>
+
               <h3>Recent Service Requests</h3>
-              <p>Monitor recently registered complaints.</p>
+
+              <p>
+                Monitor recently registered complaints.
+              </p>
+
             </div>
 
             <Link
               to="/admin/jobs"
               className="ad-secondary-btn"
             >
+
               View All Jobs
+
               <ArrowRight size={16} />
+
             </Link>
 
           </div>
@@ -726,21 +949,36 @@ function AdminDashboard() {
               <thead>
 
                 <tr>
+
                   <th>Ticket ID</th>
+
                   <th>Customer / Service</th>
+
                   <th>Area</th>
+
                   <th>Technician</th>
+
                   <th>Status</th>
+
                 </tr>
 
               </thead>
 
               <tbody>
+
                 {recentJobs.length === 0 && (
-                  <tr><td colSpan={5}>No service jobs recorded.</td></tr>
+
+                  <tr>
+
+                    <td colSpan={5}>
+                      No service jobs recorded.
+                    </td>
+
+                  </tr>
+
                 )}
 
-                {recentJobs.map((job) => (
+                {recentJobs.map(job => (
 
                   <tr key={job.id}>
 
@@ -753,7 +991,9 @@ function AdminDashboard() {
                       <div className="ad-customer-cell">
 
                         <div className="ad-customer-avatar">
+
                           {job.customer.charAt(0)}
+
                         </div>
 
                         <div>
@@ -771,7 +1011,6 @@ function AdminDashboard() {
                     <td>{job.area}</td>
 
                     <td>{job.technician}</td>
-
 
                     <td>
 
@@ -801,11 +1040,6 @@ function AdminDashboard() {
 
         </section>
 
-        {/* =================================
-            MANAGEMENT ATTENTION
-            AND QUICK ACCESS
-        ================================= */}
-
         <div className="ad-bottom-grid">
 
           <section className="ad-panel">
@@ -813,8 +1047,11 @@ function AdminDashboard() {
             <div className="ad-panel-header">
 
               <div>
+
                 <h3>Management Attention</h3>
+
                 <p>Important items requiring review.</p>
+
               </div>
 
               <AlertTriangle
@@ -825,9 +1062,14 @@ function AdminDashboard() {
             </div>
 
             <div className="ad-alert-list">
-              {managementAlerts.length === 0 && <p>No alerts to review.</p>}
 
-              {managementAlerts.map((alert) => (
+              {managementAlerts.length === 0 && (
+
+                <p>No alerts to review.</p>
+
+              )}
+
+              {managementAlerts.map(alert => (
 
                 <Link
                   key={alert.title}
@@ -838,7 +1080,9 @@ function AdminDashboard() {
                   <div
                     className={`ad-alert-icon ${alert.color}`}
                   >
+
                     <alert.icon size={20} />
+
                   </div>
 
                   <div className="ad-alert-content">
@@ -859,15 +1103,18 @@ function AdminDashboard() {
 
           </section>
 
-          {/* QUICK ACCESS */}
-
           <section className="ad-panel">
 
             <div className="ad-panel-header">
 
               <div>
+
                 <h3>Quick Access</h3>
-                <p>Manage your daily business operations.</p>
+
+                <p>
+                  Manage your daily business operations.
+                </p>
+
               </div>
 
               <Settings
@@ -879,7 +1126,7 @@ function AdminDashboard() {
 
             <div className="ad-quick-grid">
 
-              {quickActions.map((action) => (
+              {quickActions.map(action => (
 
                 <Link
                   key={action.title}
@@ -912,10 +1159,6 @@ function AdminDashboard() {
 
         </div>
 
-        {/* =================================
-            DASHBOARD FOOTER
-        ================================= */}
-
         <footer className="ad-dashboard-footer">
 
           <span>
@@ -923,7 +1166,7 @@ function AdminDashboard() {
           </span>
 
           <span>
-            Frontend Preview
+            Administration Portal
           </span>
 
         </footer>
@@ -933,6 +1176,7 @@ function AdminDashboard() {
     </div>
 
   );
+
 }
 
 export default AdminDashboard;

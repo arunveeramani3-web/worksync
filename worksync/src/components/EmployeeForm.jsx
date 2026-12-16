@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+
 import PersonalDetails from "./PersonalDetails";
 import EmploymentDetails from "./EmploymentDetails";
 import BankDetails from "./BankDetails";
@@ -9,6 +9,8 @@ import EmergencyContact from "./EmergencyContact";
 function EmployeeForm({ onClose, onSave, editEmployee }) {
 
   const [step, setStep] = useState(1);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   const [employee, setEmployee] = useState({
 
@@ -39,6 +41,7 @@ function EmployeeForm({ onClose, onSave, editEmployee }) {
     accountHolder: "",
     bankName: "",
     accountNumber: "",
+    confirmAccountNumber: "",
     ifscCode: "",
     branchName: "",
     accountType: "",
@@ -67,10 +70,10 @@ function EmployeeForm({ onClose, onSave, editEmployee }) {
 
     ...editEmployee,
 
-    confirmAccountNumber: editEmployee?.accountNumber || ""
+    confirmAccountNumber:
+      editEmployee?.accountNumber || ""
 
   });
-
 
   // Registration Steps
 
@@ -82,12 +85,13 @@ function EmployeeForm({ onClose, onSave, editEmployee }) {
     "Emergency Contact"
   ];
 
-
   // Handle Input Changes
 
   const handleChange = (e) => {
 
     const { name, value } = e.target;
+
+    setError("");
 
     setEmployee(prev => ({
       ...prev,
@@ -96,109 +100,200 @@ function EmployeeForm({ onClose, onSave, editEmployee }) {
 
   };
 
+  // Bank Details Validation
 
-  // Next Step Function
+  const validateBankDetails = () => {
 
-  const nextStep = (e) => {
+    if (!employee.accountNumber) {
+      setError("Please enter bank account number.");
+      return false;
+    }
+
+    if (
+      employee.accountNumber !==
+      employee.confirmAccountNumber
+    ) {
+      setError("Account numbers do not match.");
+      return false;
+    }
+
+    if (!/^[0-9]{9,18}$/.test(employee.accountNumber)) {
+      setError("Enter a valid bank account number.");
+      return false;
+    }
+
+    if (
+      !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(employee.ifscCode)
+    ) {
+      setError("Enter a valid IFSC code.");
+      return false;
+    }
+
+    return true;
+
+  };
+
+  // Mandatory Documents Validation
+
+  const validateDocuments = () => {
+
+    if (!employee.identityProof) {
+      setError("Please upload Aadhaar Front.");
+      return false;
+    }
+
+    if (!employee.identityBack) {
+      setError("Please upload Aadhaar Back.");
+      return false;
+    }
+
+    if (!employee.panCard) {
+      setError("Please upload PAN Card.");
+      return false;
+    }
+
+    if (!employee.bankPassbook) {
+      setError("Please upload Bank Passbook.");
+      return false;
+    }
+
+    return true;
+
+  };
+
+  // Emergency Contact Validation
+
+  const validateEmergencyContact = () => {
+
+    if (!employee.emergencyName.trim()) {
+      setError("Please enter emergency contact name.");
+      return false;
+    }
+
+    if (!employee.relationship.trim()) {
+      setError("Please select relationship.");
+      return false;
+    }
+
+    if (!/^[0-9]{10}$/.test(employee.emergencyPhone)) {
+      setError("Enter a valid 10-digit emergency phone number.");
+      return false;
+    }
+
+    if (employee.phone === employee.emergencyPhone) {
+      setError(
+        "Emergency contact number must be different from employee number."
+      );
+      return false;
+    }
+
+    if (!employee.emergencyAddress.trim()) {
+      setError("Please enter emergency contact address.");
+      return false;
+    }
+
+    return true;
+
+  };
+
+  // Next Step and Save Employee
+
+  const nextStep = async (e) => {
 
     e.preventDefault();
 
+    if (saving) return;
 
-    // Bank Account Validation
+    setError("");
 
-    if (step === 3) {
+    // Bank Details Validation
 
-      if (
-        employee.accountNumber !==
-        employee.confirmAccountNumber
-      ) {
-
-        alert("Account numbers do not match!");
-        return;
-
-      }
-
+    if (step === 3 && !validateBankDetails()) {
+      return;
     }
 
+    // Documents Validation
 
-    // Document Validation
-
-    if (step === 4) {
-
-      if (!employee.identityProof) {
-
-        alert("Please upload Identity Proof");
-        return;
-
-      }
-
-      if (!employee.panCard) {
-
-        alert("Please upload PAN Card");
-        return;
-
-      }
-
-      if (!employee.bankPassbook) {
-
-        alert("Please upload Bank Passbook");
-        return;
-
-      }
-
+    if (step === 4 && !validateDocuments()) {
+      return;
     }
-
 
     // Move to Next Step
 
     if (step < 5) {
 
-      setStep(step + 1);
+      setStep(prev => prev + 1);
+      return;
 
-    } else {
+    }
 
-      // Save or Update Employee
+    // Emergency Contact Validation
 
-      if (typeof onSave !== "function") {
+    if (!validateEmergencyContact()) {
+      return;
+    }
 
-        alert("Save function is not connected!");
-        return;
+    // Final Bank and Document Validation
 
-      }
+    if (!validateBankDetails()) {
+      setStep(3);
+      return;
+    }
 
-      const {
-        confirmAccountNumber,
-        ...employeeData
-      } = employee;
+    if (!validateDocuments()) {
+      setStep(4);
+      return;
+    }
 
-      onSave(employeeData);
+    // Check Save Function
 
+    if (typeof onSave !== "function") {
 
-      // Success Message
+      setError("Save function is not connected.");
+      return;
 
-      alert(
-        editEmployee
-          ? "Employee Updated Successfully!"
-          : "Employee Registered Successfully!"
+    }
+
+    // Backend Save Workflow
+
+    setSaving(true);
+
+    try {
+
+      // Keep confirmAccountNumber for backend validation
+
+      await onSave({ ...employee });
+
+    } catch (exception) {
+
+      setError(
+        exception.message ||
+        "Unable to register employee. Please try again."
       );
+
+    } finally {
+
+      setSaving(false);
 
     }
 
   };
-
 
   // Previous Step Function
 
   const previousStep = () => {
 
+    if (saving) return;
+
+    setError("");
+
     if (step > 1) {
 
-      setStep(step - 1);
+      setStep(prev => prev - 1);
 
     }
 
   };
-
 
   return (
 
@@ -224,12 +319,12 @@ function EmployeeForm({ onClose, onSave, editEmployee }) {
           type="button"
           className="onboarding-close"
           onClick={onClose}
+          disabled={saving}
         >
           Close
         </button>
 
       </div>
-
 
       {/* Step Indicator */}
 
@@ -240,7 +335,9 @@ function EmployeeForm({ onClose, onSave, editEmployee }) {
           <div
             key={index}
             className={`registration-step ${
-              step >= index + 1 ? "active-step" : ""
+              step >= index + 1
+                ? "active-step"
+                : ""
             }`}
           >
 
@@ -258,12 +355,17 @@ function EmployeeForm({ onClose, onSave, editEmployee }) {
 
       </div>
 
-
       {/* Employee Registration Form */}
 
-      <form onSubmit={nextStep}>
+      <form
+        onSubmit={nextStep}
+        aria-busy={saving}
+      >
 
-        <div className="registration-content">
+        <div
+          className="registration-content"
+          inert={saving}
+        >
 
           {/* Step 1 - Personal Details */}
 
@@ -277,7 +379,6 @@ function EmployeeForm({ onClose, onSave, editEmployee }) {
 
           )}
 
-
           {/* Step 2 - Employment Details */}
 
           {step === 2 && (
@@ -288,7 +389,6 @@ function EmployeeForm({ onClose, onSave, editEmployee }) {
             />
 
           )}
-
 
           {/* Step 3 - Bank Details */}
 
@@ -301,7 +401,6 @@ function EmployeeForm({ onClose, onSave, editEmployee }) {
 
           )}
 
-
           {/* Step 4 - Document Upload */}
 
           {step === 4 && (
@@ -312,7 +411,6 @@ function EmployeeForm({ onClose, onSave, editEmployee }) {
             />
 
           )}
-
 
           {/* Step 5 - Emergency Contact */}
 
@@ -327,6 +425,39 @@ function EmployeeForm({ onClose, onSave, editEmployee }) {
 
         </div>
 
+        {/* Error Message */}
+
+        {error && (
+
+          <div
+            className="registration-error"
+            role="alert"
+            style={{
+              color: "#dc2626",
+              padding: "12px",
+              marginTop: "10px"
+            }}
+          >
+            {error}
+          </div>
+
+        )}
+
+        {/* Saving Message */}
+
+        {saving && (
+
+          <div
+            role="status"
+            style={{
+              padding: "12px",
+              color: "#2563eb"
+            }}
+          >
+            Saving employee details. Please do not close this form.
+          </div>
+
+        )}
 
         {/* Navigation Buttons */}
 
@@ -336,7 +467,7 @@ function EmployeeForm({ onClose, onSave, editEmployee }) {
             type="button"
             className="previous-btn"
             onClick={previousStep}
-            disabled={step === 1}
+            disabled={step === 1 || saving}
           >
             Previous
           </button>
@@ -346,13 +477,16 @@ function EmployeeForm({ onClose, onSave, editEmployee }) {
           <button
             type="submit"
             className="next-btn"
+            disabled={saving}
           >
 
-            {step === 5
-              ? editEmployee
-                ? "Update Employee"
-                : "Save Employee"
-              : "Next"}
+            {saving
+              ? "Saving Employee..."
+              : step === 5
+                ? editEmployee
+                  ? "Update Employee"
+                  : "Save Employee"
+                : "Next"}
 
           </button>
 

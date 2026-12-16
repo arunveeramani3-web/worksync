@@ -1,5 +1,36 @@
+import { useState, useEffect } from "react";
 
-import { FileUp, FileText, Trash2, ShieldCheck } from "lucide-react";
+import {
+  FileUp,
+  FileText,
+  Trash2,
+  ShieldCheck
+} from "lucide-react";
+
+// Image Preview Component
+
+function DocumentImagePreview({ file, label }) {
+
+  const [preview, setPreview] = useState("");
+
+  useEffect(() => {
+
+    const url = URL.createObjectURL(file);
+
+    setPreview(url);
+
+    return () => URL.revokeObjectURL(url);
+
+  }, [file]);
+
+  return (
+    <img
+      src={preview || undefined}
+      alt={label}
+      className="document-preview"
+    />
+  );
+}
 
 function DocumentUpload({ employee, setEmployee }) {
 
@@ -12,7 +43,7 @@ function DocumentUpload({ employee, setEmployee }) {
     {
       name: "identityBack",
       label: "Identity Proof - Back",
-      required: false
+      required: true
     },
     {
       name: "panCard",
@@ -60,13 +91,35 @@ function DocumentUpload({ employee, setEmployee }) {
       "application/pdf"
     ];
 
-    if (!allowedTypes.includes(file.type)) {
+    const validExtension =
+      /\.(jpg|jpeg|png|pdf)$/i.test(file.name);
+
+    // File Format Validation
+
+    if (
+      !validExtension ||
+      (file.type && !allowedTypes.includes(file.type))
+    ) {
 
       alert("Only JPG, PNG and PDF files are allowed");
 
       e.target.value = "";
       return;
+
     }
+
+    // Empty File Validation
+
+    if (file.size === 0) {
+
+      alert("Please select a non-empty file");
+
+      e.target.value = "";
+      return;
+
+    }
+
+    // File Size Validation
 
     if (file.size > 5 * 1024 * 1024) {
 
@@ -74,29 +127,20 @@ function DocumentUpload({ employee, setEmployee }) {
 
       e.target.value = "";
       return;
+
     }
 
-    const reader = new FileReader();
+    // Store Actual File Object
+    // Compatible with Spring Boot multipart upload
 
-    reader.onload = () => {
-
-      setEmployee(prev => ({
-        ...prev,
-        [name]: {
-          file: file,
-          fileName: file.name,
-          fileType: file.type,
-          preview: reader.result
-        }
-      }));
-
-    };
-
-    reader.readAsDataURL(file);
+    setEmployee(prev => ({
+      ...prev,
+      [name]: file
+    }));
 
     e.target.value = "";
-  };
 
+  };
 
   // Remove Document
 
@@ -109,21 +153,39 @@ function DocumentUpload({ employee, setEmployee }) {
 
   };
 
-
   // Preview Document
 
-  const previewDocument = (document) => {
+  const previewDocument = (file) => {
 
-    const url = URL.createObjectURL(document.file);
+    if (!(file instanceof File)) {
+
+      alert("Please select the document again");
+      return;
+
+    }
+
+    const url = URL.createObjectURL(file);
 
     window.open(url, "_blank", "noopener,noreferrer");
 
     setTimeout(() => {
+
       URL.revokeObjectURL(url);
+
     }, 60000);
 
   };
 
+  // Check Image Format
+
+  const isImage = (file) => {
+
+    return (
+      file.type.startsWith("image/") ||
+      /\.(jpg|jpeg|png)$/i.test(file.name)
+    );
+
+  };
 
   return (
 
@@ -137,95 +199,117 @@ function DocumentUpload({ employee, setEmployee }) {
 
       <div className="document-grid">
 
-        {documents.map(doc => (
+        {documents.map(doc => {
 
-          <div className="document-card" key={doc.name}>
+          const file = employee[doc.name];
 
-            <h4>{doc.label}</h4>
+          const selected = file instanceof File;
 
-            <span className="document-required">
-              {doc.required ? "Required" : "Optional"}
-            </span>
+          return (
 
-            {employee[doc.name] ? (
+            <div
+              className="document-card"
+              key={doc.name}
+            >
 
-              <div className="uploaded-document">
+              <h4>{doc.label}</h4>
 
-                {employee[doc.name].fileType.startsWith("image/") ? (
+              <span className="document-required">
 
-                  <img
-                    src={employee[doc.name].preview}
-                    alt={doc.label}
-                    className="document-preview"
-                  />
+                {doc.required ? "Required" : "Optional"}
 
-                ) : (
+              </span>
 
-                  <FileText size={50} color="#2563eb" />
+              {selected ? (
 
-                )}
+                <div className="uploaded-document">
 
-                <p>{employee[doc.name].fileName}</p>
+                  {isImage(file) ? (
 
-                <span className="upload-success">
-                  File selected
-                </span>
+                    <DocumentImagePreview
+                      file={file}
+                      label={doc.label}
+                    />
 
-                <div className="document-actions">
+                  ) : (
 
-                  <button
-                    type="button"
-                    className="document-view-btn"
-                    onClick={() =>
-                      previewDocument(employee[doc.name])
-                    }
-                  >
-                    View
-                  </button>
+                    <FileText
+                      size={50}
+                      color="#2563eb"
+                    />
 
-                  <button
-                    type="button"
-                    className="document-remove-btn"
-                    onClick={() => removeDocument(doc.name)}
-                  >
-                    <Trash2 size={16} />
-                    Remove
-                  </button>
+                  )}
+
+                  <p>{file.name}</p>
+
+                  <span className="upload-success">
+                    File selected
+                  </span>
+
+                  <div className="document-actions">
+
+                    <button
+                      type="button"
+                      className="document-view-btn"
+                      onClick={() =>
+                        previewDocument(file)
+                      }
+                    >
+                      View
+                    </button>
+
+                    <button
+                      type="button"
+                      className="document-remove-btn"
+                      onClick={() =>
+                        removeDocument(doc.name)
+                      }
+                    >
+                      <Trash2 size={16} />
+                      Remove
+                    </button>
+
+                  </div>
 
                 </div>
 
-              </div>
+              ) : (
 
-            ) : (
+                <div className="document-empty">
 
-              <div className="document-empty">
-
-                <FileUp size={38} color="#2563eb" />
-
-                <label className="document-upload-btn">
-
-                  Choose File
-
-                  <input
-                    type="file"
-                    accept=".jpg,.jpeg,.png,.pdf"
-                    onChange={(e) =>
-                      handleUpload(e, doc.name)
-                    }
-                    hidden
+                  <FileUp
+                    size={38}
+                    color="#2563eb"
                   />
 
-                </label>
+                  <label className="document-upload-btn">
 
-                <small>JPG, PNG, PDF - Max 5 MB</small>
+                    Choose File
 
-              </div>
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.pdf"
+                      onChange={(e) =>
+                        handleUpload(e, doc.name)
+                      }
+                      hidden
+                    />
 
-            )}
+                  </label>
 
-          </div>
+                  <small>
+                    JPG, PNG, PDF - Max 5 MB
+                  </small>
 
-        ))}
+                </div>
+
+              )}
+
+            </div>
+
+          );
+
+        })}
 
       </div>
 
@@ -235,7 +319,8 @@ function DocumentUpload({ employee, setEmployee }) {
 
         <span>
           Use dummy documents during development.
-          Files are not yet stored on a secure server.
+          Selected files will be uploaded when
+          employee registration is submitted.
         </span>
 
       </div>
@@ -243,6 +328,7 @@ function DocumentUpload({ employee, setEmployee }) {
     </div>
 
   );
+
 }
 
 export default DocumentUpload;

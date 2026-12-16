@@ -1,203 +1,514 @@
+import { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 
-import { useState } from "react";
 import AdminSidebar from "../components/AdminSidebar";
 import EmployeeForm from "../components/EmployeeForm";
 import EmployeeProfile from "../components/EmployeeProfile";
 
 import {
+  API_BASE_URL,
+  getAdminAuthorization,
+  clearAdminAuth,
+} from "../services/adminAuth";
+
+import {
+  getCsrfToken,
+  createEmployee,
+  saveBankDetails,
+  getRegistrationDocuments,
+  uploadEmployeeDocument,
+  saveEmergencyContact,
+  validateMandatoryDocuments,
+} from "../services/employeeService";
+
+import {
   Plus,
   Eye,
-  Pencil,
-  Trash2,
   Users,
   UserCheck,
   UserX,
-  CalendarDays
+  CalendarDays,
 } from "lucide-react";
 
 function Employees() {
-
-  const [showForm, setShowForm] = useState(false);
+  const navigate = useNavigate();
 
   const [employees, setEmployees] = useState([]);
+  const [totalEmployees, setTotalEmployees] = useState(0);
 
+  const [showForm, setShowForm] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
 
-  const [editingEmployee, setEditingEmployee] = useState(null);
-
-  const [nextEmployeeNumber, setNextEmployeeNumber] = useState(1);
-  const totalEmployees = employees.length;
   const [search, setSearch] = useState("");
+  const [departmentFilter, setDepartmentFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
 
-const [departmentFilter, setDepartmentFilter] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [saveProgress, setSaveProgress] = useState("");
+  const [registrationIssue, setRegistrationIssue] = useState("");
+  const [reload, setReload] = useState(0);
 
-const [statusFilter, setStatusFilter] = useState("All");
+  const savingRef = useRef(false);
+  const blockedRef = useRef(false);
 
-const activeEmployees = employees.filter(
-  emp => emp.status === "Active"
-).length;
+  // =====================================
+  // FETCH EMPLOYEES FROM BACKEND
+  // =====================================
 
-const inactiveEmployees = employees.filter(
-  emp => emp.status === "Inactive"
-).length;
+  useEffect(() => {
+    const controller = new AbortController();
 
-const onLeaveEmployees = employees.filter(
-  emp => emp.status === "On Leave"
-).length;
-const departments = [
-  ...new Set(employees.map(emp => emp.department))
-];
+    async function fetchEmployees() {
+      const authorization = getAdminAuthorization();
 
-const filteredEmployees = employees.filter(emp => {
+      if (!authorization) {
+        navigate("/", { replace: true });
+        return;
+      }
 
-  const searchText = search.toLowerCase().trim();
+      setLoading(true);
+      setError("");
 
-  const matchesSearch =
-    emp.name.toLowerCase().includes(searchText) ||
-    emp.employeeId.toLowerCase().includes(searchText) ||
-    emp.email.toLowerCase().includes(searchText);
+      try {
+        const headers = {
+          Authorization: authorization,
+          Accept: "application/json",
+        };
 
-  const matchesDepartment =
-    departmentFilter === "All" ||
-    emp.department === departmentFilter;
+        const [employeeResponse, countResponse] =
+          await Promise.all([
+            fetch(`${API_BASE_URL}/employees/all`, {
+              method: "GET",
+              headers,
+              credentials: "omit",
+              cache: "no-store",
+              signal: controller.signal,
+            }),
 
-  const matchesStatus =
-    statusFilter === "All" ||
-    emp.status === statusFilter;
+            fetch(`${API_BASE_URL}/employees/count`, {
+              method: "GET",
+              headers,
+              credentials: "omit",
+              cache: "no-store",
+              signal: controller.signal,
+            }),
+          ]);
 
-  return matchesSearch &&
-         matchesDepartment &&
-         matchesStatus;
+        if (controller.signal.aborted) return;
 
-});
+        // Authentication Check
 
-// Add Employee
+        if (
+          employeeResponse.status === 401 ||
+          countResponse.status === 401
+        ) {
+          clearAdminAuth();
+          navigate("/", { replace: true });
+          return;
+        }
+
+        // Permission Check
+
+        if (
+          employeeResponse.status === 403 ||
+          countResponse.status === 403
+        ) {
+          throw new Error("Access denied.");
+        }
+
+        if (!employeeResponse.ok || !countResponse.ok) {
+          throw new Error("Unable to retrieve employee details.");
+        }
+
+        const employeeData = await employeeResponse.json();
+        const employeeCount = await countResponse.json();
+
+        if (!Array.isArray(employeeData)) {
+          throw new Error("Invalid employee data received.");
+        }
+
+        if (
+          !Number.isInteger(employeeCount) ||
+          employeeCount < 0
+        ) {
+          throw new Error("Invalid employee count received.");
+        }
+
+        if (!controller.signal.aborted) {
+          setEmployees(employeeData);
+          setTotalEmployees(employeeCount);
+        }
+
+      } catch (exception) {
+
+        if (!controller.signal.aborted) {
+          setEmployees([]);
+          setTotalEmployees(0);
+
+          setError(
+            exception.message ||
+            "Unable to connect to backend."
+          );
+        }
+
+      } finally {
+
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+
+      }
+    }
+
+    fetchEmployees();
+
+    return () => controller.abort();
+
+  }, [navigate, reload]);
+
+  // =====================================
+  // EMPLOYEE STATISTICS
+  // =====================================
+
+  const activeEmployees = employees.filter(
+    emp => emp.status === "Active"
+  ).length;
+
+  const inactiveEmployees = employees.filter(
+    emp => emp.status === "Inactive"
+  ).length;
+
+  const onLeaveEmployees = employees.filter(
+    emp => emp.status === "On Leave"
+  ).length;
+
+  // =====================================
+  // SEARCH AND FILTER
+  // =====================================
+
+  const departments = [
+    ...new Set(
+      employees
+        .map(emp => emp.department)
+        .filter(Boolean)
+    ),
+  ];
+
+  const filteredEmployees = employees.filter(emp => {
+    const searchText = search.toLowerCase().trim();
+
+    const matchesSearch =
+      (emp.name || "").toLowerCase().includes(searchText) ||
+      (emp.employeeId || "").toLowerCase().includes(searchText) ||
+      (emp.email || "").toLowerCase().includes(searchText);
+
+    const matchesDepartment =
+      departmentFilter === "All" ||
+      emp.department === departmentFilter;
+
+    const matchesStatus =
+      statusFilter === "All" ||
+      emp.status === statusFilter;
+
+    return (
+      matchesSearch &&
+      matchesDepartment &&
+      matchesStatus
+    );
+  });
+
+  // =====================================
+  // ADD EMPLOYEE
+  // =====================================
 
   const handleAdd = () => {
 
-    setEditingEmployee(null);
+    if (blockedRef.current || savingRef.current) return;
+
     setSelectedEmployee(null);
+    setSuccess("");
     setShowForm(true);
-
   };
-
 
   // Close Form
 
   const closeForm = () => {
 
-    setShowForm(false);
-    setEditingEmployee(null);
+    if (savingRef.current) return;
 
+    setShowForm(false);
   };
 
+  // =====================================
+  // VALIDATE BEFORE SAVING
+  // =====================================
 
-  // Save or Update Employee
+  const validateEmployee = (employee) => {
 
-  const handleSave = (employeeData) => {
+    const requiredFields = {
+      name: "Employee name",
+      email: "Email",
+      phone: "Phone number",
+      dob: "Date of birth",
+      gender: "Gender",
+      address: "Address",
+      department: "Department",
+      designation: "Designation",
+      joiningDate: "Joining date",
+      salary: "Salary",
+      employmentType: "Employment type",
+      workLocation: "Work location",
+      workShift: "Work shift",
+      accountHolder: "Account holder",
+      bankName: "Bank name",
+      accountNumber: "Account number",
+      confirmAccountNumber: "Confirm account number",
+      ifscCode: "IFSC code",
+      branchName: "Branch name",
+      accountType: "Account type",
+      emergencyName: "Emergency contact name",
+      relationship: "Emergency relationship",
+      emergencyPhone: "Emergency phone",
+      emergencyAddress: "Emergency address",
+    };
 
-    if (editingEmployee) {
+    for (const [field, label] of Object.entries(requiredFields)) {
 
-      // Update Existing Employee
-
-      setEmployees(prev =>
-        prev.map(emp =>
-          emp.id === editingEmployee.id
-            ? {
-                ...emp,
-                ...employeeData,
-                id: emp.id,
-                employeeId: emp.employeeId
-              }
-            : emp
-        )
-      );
-
-    } else {
-
-      // Create New Employee
-
-      const newEmployee = {
-
-        ...employeeData,
-
-        id: crypto.randomUUID(),
-
-        employeeId:
-          `EMP-${String(nextEmployeeNumber).padStart(3, "0")}`
-
-      };
-
-      setEmployees(prev => [...prev, newEmployee]);
-
-      setNextEmployeeNumber(prev => prev + 1);
+      if (!String(employee[field] ?? "").trim()) {
+        throw new Error(`${label} is required.`);
+      }
 
     }
 
-    closeForm();
+    if (
+      !Number.isFinite(Number(employee.salary)) ||
+      Number(employee.salary) < 0
+    ) {
+      throw new Error("Enter a valid salary.");
+    }
 
+    if (
+      employee.accountNumber !==
+      employee.confirmAccountNumber
+    ) {
+      throw new Error("Account numbers do not match.");
+    }
+
+    if (!/^[0-9]{9,18}$/.test(employee.accountNumber)) {
+      throw new Error("Invalid bank account number.");
+    }
+
+    if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(employee.ifscCode)) {
+      throw new Error("Invalid IFSC code.");
+    }
+
+    if (!/^[0-9]{10}$/.test(employee.emergencyPhone)) {
+      throw new Error("Invalid emergency phone number.");
+    }
+
+    if (employee.phone === employee.emergencyPhone) {
+      throw new Error(
+        "Employee and emergency phone numbers must be different."
+      );
+    }
   };
 
+  // =====================================
+  // SAVE COMPLETE EMPLOYEE REGISTRATION
+  // =====================================
 
-  // View Employee
+  const handleSave = async (employeeData) => {
+
+    if (savingRef.current) {
+      throw new Error("Registration is already in progress.");
+    }
+
+    if (blockedRef.current) {
+      throw new Error(
+        "Previous registration may be partially saved. Verify database records before retrying."
+      );
+    }
+
+    // Validate all details before creating employee
+
+    validateEmployee(employeeData);
+
+    const documents =
+      getRegistrationDocuments(employeeData);
+
+    savingRef.current = true;
+    setSaving(true);
+    setSuccess("");
+
+    let savedEmployee = null;
+    let writeStarted = false;
+    let currentStage = "Security token";
+
+    try {
+
+      // Step 1 - Security Token
+
+      setSaveProgress("Preparing secure registration...");
+
+      const csrfToken = await getCsrfToken();
+
+      // Step 2 - Create Employee
+
+      currentStage = "Personal and employment details";
+
+      setSaveProgress("Saving employee details...");
+
+      writeStarted = true;
+
+      savedEmployee = await createEmployee(
+        employeeData,
+        csrfToken
+      );
+
+      const employeeId = savedEmployee.id;
+
+      if (!Number.isInteger(employeeId) || employeeId <= 0) {
+        throw new Error("Invalid employee ID received.");
+      }
+
+      // Step 3 - Save Bank Details
+
+      currentStage = "Bank details";
+
+      setSaveProgress("Saving bank details...");
+
+      await saveBankDetails(
+        employeeId,
+        employeeData,
+        csrfToken
+      );
+
+      // Step 4 - Upload Documents
+
+      for (const document of documents) {
+
+        currentStage = `Document: ${document.type}`;
+
+        setSaveProgress(
+          `Uploading ${document.type.replaceAll("_", " ")}...`
+        );
+
+        await uploadEmployeeDocument(
+          employeeId,
+          document.type,
+          document.file,
+          csrfToken
+        );
+      }
+
+      // Step 5 - Emergency Contact
+
+      currentStage = "Emergency contact";
+
+      setSaveProgress("Saving emergency contact...");
+
+      await saveEmergencyContact(
+        employeeId,
+        employeeData,
+        csrfToken
+      );
+
+      // Step 6 - Mandatory Document Validation
+
+      currentStage = "Mandatory document validation";
+
+      setSaveProgress("Validating mandatory documents...");
+
+      const validation =
+        await validateMandatoryDocuments(employeeId);
+
+      if (validation.valid !== true) {
+        throw new Error("Mandatory documents are missing.");
+      }
+
+      // Registration Successful
+
+      setShowForm(false);
+
+      setSuccess(
+        `${savedEmployee.employeeId} registered successfully!`
+      );
+
+      setReload(prev => prev + 1);
+
+    } catch (exception) {
+
+      const reason =
+        exception.message || "Registration failed.";
+
+      // Prevent duplicate employee registration
+      // when a previous request may have saved data.
+
+      if (writeStarted) {
+
+        blockedRef.current = true;
+
+        const reference =
+          savedEmployee?.employeeId ||
+          savedEmployee?.id ||
+          "Not confirmed";
+
+        const message =
+          `Registration interrupted at ${currentStage}. ` +
+          `Employee reference: ${reference}. ` +
+          `${reason} Check MySQL and uploaded documents ` +
+          `before attempting another registration.`;
+
+        setRegistrationIssue(message);
+        setReload(prev => prev + 1);
+
+        throw new Error(message);
+      }
+
+      // No employee creation attempted yet
+
+      throw new Error(reason);
+
+    } finally {
+
+      savingRef.current = false;
+      setSaving(false);
+      setSaveProgress("");
+
+    }
+  };
+
+  // =====================================
+  // VIEW EMPLOYEE
+  // =====================================
 
   const handleView = (employee) => {
 
-    closeForm();
+    if (savingRef.current) return;
 
+    setShowForm(false);
     setSelectedEmployee(employee);
-
   };
-
-
-  // Close Employee Profile
 
   const closeProfile = () => {
-
     setSelectedEmployee(null);
-
   };
 
+  // =====================================
+  // RESET FILTERS
+  // =====================================
 
-  // Edit Employee
-
-  const handleEdit = (employee) => {
-
-    setSelectedEmployee(null);
-
-    setEditingEmployee(employee);
-
-    setShowForm(true);
-
+  const resetFilters = () => {
+    setSearch("");
+    setDepartmentFilter("All");
+    setStatusFilter("All");
   };
 
-
-  // Delete Employee
-
-  const handleDelete = (employee) => {
-
-    const confirmed = window.confirm(
-      `Are you sure you want to delete ${employee.name}?`
-    );
-
-    if (!confirmed) return;
-
-    setEmployees(prev =>
-      prev.filter(emp => emp.id !== employee.id)
-    );
-
-    if (editingEmployee?.id === employee.id) {
-      closeForm();
-    }
-
-    if (selectedEmployee?.id === employee.id) {
-      setSelectedEmployee(null);
-    }
-
-    alert("Employee Deleted Successfully!");
-
-  };
-
+  const displayCount = count =>
+    loading || error ? "—" : count;
 
   return (
 
@@ -223,160 +534,242 @@ const filteredEmployees = employees.filter(emp => {
             <div className="employee-header">
 
               <div>
-
                 <h1>Employee Management</h1>
-
                 <p>Manage your company employees.</p>
-
               </div>
 
               <button
                 type="button"
                 className="add-employee-btn"
                 onClick={showForm ? closeForm : handleAdd}
+                disabled={
+                  saving ||
+                  (!showForm && Boolean(registrationIssue))
+                }
               >
-
                 <Plus size={20} />
 
-                {showForm ? "Close Form" : "Add Employee"}
-
+                {showForm
+                  ? "Close Form"
+                  : "Add Employee"}
               </button>
 
             </div>
 
+            {/* Success Message */}
 
-            {/* Employee Statistics */}
+            {success && (
 
-<div className="employee-stats">
-
-  <div className="employee-stat-card">
-
-    <div className="employee-stat-info">
-      <p>Total Employees</p>
-      <h2>{totalEmployees}</h2>
-    </div>
-
-    <div className="stat-icon blue">
-      <Users size={24} />
-    </div>
-
-  </div>
-
-
-  <div className="employee-stat-card">
-
-    <div className="employee-stat-info">
-      <p>Active Employees</p>
-      <h2>{activeEmployees}</h2>
-    </div>
-
-    <div className="stat-icon green">
-      <UserCheck size={24} />
-    </div>
-
-  </div>
-
-
-  <div className="employee-stat-card">
-
-    <div className="employee-stat-info">
-      <p>Inactive Employees</p>
-      <h2>{inactiveEmployees}</h2>
-    </div>
-
-    <div className="stat-icon red">
-      <UserX size={24} />
-    </div>
-
-  </div>
-
-
-  <div className="employee-stat-card">
-
-    <div className="employee-stat-info">
-      <p>On Leave</p>
-      <h2>{onLeaveEmployees}</h2>
-    </div>
-
-    <div className="stat-icon orange">
-      <CalendarDays size={24} />
-    </div>
-
-  </div>
-
-</div>
-
-            {/* Add and Edit Employee Form */}
-
-            {showForm && (
-
-              <EmployeeForm
-                key={editingEmployee?.id || "new"}
-                editEmployee={editingEmployee}
-                onClose={closeForm}
-                onSave={handleSave}
-              />
+              <div
+                role="status"
+                style={{
+                  color: "#15803d",
+                  padding: "12px",
+                  marginBottom: "12px"
+                }}
+              >
+                {success}
+              </div>
 
             )}
 
+            {/* Partial Registration Warning */}
 
-            {/* Employee Table */}
+            {registrationIssue && (
+
+              <div
+                role="alert"
+                style={{
+                  color: "#dc2626",
+                  padding: "12px",
+                  marginBottom: "12px"
+                }}
+              >
+                {registrationIssue}
+              </div>
+
+            )}
+
+            {/* Employee Statistics */}
+
+            <div className="employee-stats">
+
+              <div className="employee-stat-card">
+
+                <div className="employee-stat-info">
+                  <p>Total Employees</p>
+                  <h2>{displayCount(totalEmployees)}</h2>
+                </div>
+
+                <div className="stat-icon blue">
+                  <Users size={24} />
+                </div>
+
+              </div>
+
+              <div className="employee-stat-card">
+
+                <div className="employee-stat-info">
+                  <p>Active Employees</p>
+                  <h2>{displayCount(activeEmployees)}</h2>
+                </div>
+
+                <div className="stat-icon green">
+                  <UserCheck size={24} />
+                </div>
+
+              </div>
+
+              <div className="employee-stat-card">
+
+                <div className="employee-stat-info">
+                  <p>Inactive Employees</p>
+                  <h2>{displayCount(inactiveEmployees)}</h2>
+                </div>
+
+                <div className="stat-icon red">
+                  <UserX size={24} />
+                </div>
+
+              </div>
+
+              <div className="employee-stat-card">
+
+                <div className="employee-stat-info">
+                  <p>On Leave</p>
+                  <h2>{displayCount(onLeaveEmployees)}</h2>
+                </div>
+
+                <div className="stat-icon orange">
+                  <CalendarDays size={24} />
+                </div>
+
+              </div>
+
+            </div>
+
+            {/* Employee Registration Form */}
+
+            {showForm && (
+
+              <>
+
+                <p style={{ padding: "10px" }}>
+                  Note: Photo, alternate phone and emergency
+                  city storage are not connected yet.
+                </p>
+
+                {saving && (
+
+                  <div
+                    role="status"
+                    style={{
+                      color: "#2563eb",
+                      padding: "12px"
+                    }}
+                  >
+                    {saveProgress}
+                  </div>
+
+                )}
+
+                <EmployeeForm
+                  onClose={closeForm}
+                  onSave={handleSave}
+                  editEmployee={null}
+                />
+
+              </>
+
+            )}
+
+            {/* Employee List */}
 
             <div className="employee-list">
 
-              <h3>All Employees ({employees.length})</h3>
+              <h3>
+                All Employees ({displayCount(totalEmployees)})
+              </h3>
 
-<div className="employee-filters">
+              {/* Employee Filters */}
 
-  <input
-    type="search"
-    placeholder="Search name, ID or email..."
-    value={search}
-    onChange={e => setSearch(e.target.value)}
-  />
+              <div className="employee-filters">
 
-  <select
-    value={departmentFilter}
-    onChange={e => setDepartmentFilter(e.target.value)}
-  >
-    <option value="All">All Departments</option>
+                <input
+                  type="search"
+                  placeholder="Search name, ID or email..."
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                />
 
-    {departments.map(dept => (
-      <option key={dept} value={dept}>
-        {dept}
-      </option>
-    ))}
+                <select
+                  value={departmentFilter}
+                  onChange={e =>
+                    setDepartmentFilter(e.target.value)
+                  }
+                >
 
-  </select>
+                  <option value="All">
+                    All Departments
+                  </option>
 
-  <select
-    value={statusFilter}
-    onChange={e => setStatusFilter(e.target.value)}
-  >
-    <option value="All">All Status</option>
-    <option value="Active">Active</option>
-    <option value="Inactive">Inactive</option>
-    <option value="On Leave">On Leave</option>
-  </select>
+                  {departments.map(dept => (
 
-  <button
-    type="button"
-    className="reset-filter-btn"
-    onClick={() => {
-      setSearch("");
-      setDepartmentFilter("All");
-      setStatusFilter("All");
-    }}
-  >
-    Reset
-  </button>
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
 
-</div>
+                  ))}
 
-<p className="employee-result-count">
-  Showing {filteredEmployees.length} of {employees.length} employees
-</p>
+                </select>
 
+                <select
+                  value={statusFilter}
+                  onChange={e =>
+                    setStatusFilter(e.target.value)
+                  }
+                >
+
+                  <option value="All">All Status</option>
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                  <option value="On Leave">On Leave</option>
+
+                </select>
+
+                <button
+                  type="button"
+                  className="reset-filter-btn"
+                  onClick={resetFilters}
+                >
+                  Reset
+                </button>
+
+                <button
+                  type="button"
+                  className="reset-filter-btn"
+                  disabled={loading || saving}
+                  onClick={() =>
+                    setReload(prev => prev + 1)
+                  }
+                >
+                  Refresh
+                </button>
+
+              </div>
+
+              {!loading && !error && (
+
+                <p className="employee-result-count">
+
+                  Showing {filteredEmployees.length} of{" "}
+                  {employees.length} employees
+
+                </p>
+
+              )}
+
+              {/* Employee Table */}
 
               <div className="employee-table-wrapper">
 
@@ -385,7 +778,6 @@ const filteredEmployees = employees.filter(emp => {
                   <thead>
 
                     <tr>
-
                       <th>Employee ID</th>
                       <th>Photo</th>
                       <th>Name</th>
@@ -397,35 +789,47 @@ const filteredEmployees = employees.filter(emp => {
                       <th>Salary</th>
                       <th>Status</th>
                       <th>Actions</th>
-
                     </tr>
 
                   </thead>
 
                   <tbody>
 
-                    {employees.length === 0 ? (
+                    {loading ? (
 
                       <tr>
+                        <td colSpan="11">
+                          Loading employee details...
+                        </td>
+                      </tr>
 
+                    ) : error ? (
+
+                      <tr>
+                        <td colSpan="11">
+                          <div role="alert">{error}</div>
+                        </td>
+                      </tr>
+
+                    ) : filteredEmployees.length === 0 ? (
+
+                      <tr>
                         <td colSpan="11">
 
-                          No employees available
+                          {employees.length === 0
+                            ? "No employees available"
+                            : "No matching employees found"}
 
                         </td>
-
                       </tr>
 
                     ) : (
 
-                      employees.map(emp => (
+                      filteredEmployees.map(emp => (
 
                         <tr key={emp.id}>
 
-                          {/* Employee ID */}
-
-                          <td>{emp.employeeId}</td>
-
+                          <td>{emp.employeeId || "—"}</td>
 
                           {/* Employee Photo */}
 
@@ -443,7 +847,9 @@ const filteredEmployees = employees.filter(emp => {
 
                               <div className="employee-avatar">
 
-                                {emp.name?.charAt(0).toUpperCase() || "E"}
+                                {emp.name
+                                  ?.charAt(0)
+                                  .toUpperCase() || "E"}
 
                               </div>
 
@@ -451,23 +857,23 @@ const filteredEmployees = employees.filter(emp => {
 
                           </td>
 
-
                           {/* Employee Details */}
 
-                          <td>{emp.name}</td>
+                          <td>{emp.name || "—"}</td>
+                          <td>{emp.email || "—"}</td>
+                          <td>{emp.phone || "—"}</td>
+                          <td>{emp.department || "—"}</td>
+                          <td>{emp.designation || "—"}</td>
+                          <td>{emp.joiningDate || "—"}</td>
 
-                          <td>{emp.email}</td>
+                          <td>
 
-                          <td>{emp.phone}</td>
+                            {emp.salary != null
+                              ? `₹${Number(emp.salary)
+                                  .toLocaleString("en-IN")}`
+                              : "—"}
 
-                          <td>{emp.department}</td>
-
-                          <td>{emp.designation}</td>
-
-                          <td>{emp.joiningDate}</td>
-
-                          <td>₹{emp.salary}</td>
-
+                          </td>
 
                           {/* Employee Status */}
 
@@ -480,13 +886,10 @@ const filteredEmployees = employees.filter(emp => {
                                   : "employee-inactive"
                               }
                             >
-
-                              {emp.status}
-
+                              {emp.status || "—"}
                             </span>
 
                           </td>
-
 
                           {/* Employee Actions */}
 
@@ -494,48 +897,15 @@ const filteredEmployees = employees.filter(emp => {
 
                             <div className="employee-actions">
 
-                              {/* View Button */}
-
                               <button
                                 type="button"
                                 className="employee-view-btn"
                                 onClick={() => handleView(emp)}
+                                disabled={saving}
                                 title="View Employee"
                                 aria-label={`View ${emp.name}`}
                               >
-
                                 <Eye size={18} />
-
-                              </button>
-
-
-                              {/* Edit Button */}
-
-                              <button
-                                type="button"
-                                className="employee-edit-btn"
-                                onClick={() => handleEdit(emp)}
-                                title="Edit Employee"
-                                aria-label={`Edit ${emp.name}`}
-                              >
-
-                                <Pencil size={18} />
-
-                              </button>
-
-
-                              {/* Delete Button */}
-
-                              <button
-                                type="button"
-                                className="employee-delete-btn"
-                                onClick={() => handleDelete(emp)}
-                                title="Delete Employee"
-                                aria-label={`Delete ${emp.name}`}
-                              >
-
-                                <Trash2 size={18} />
-
                               </button>
 
                             </div>
@@ -565,7 +935,6 @@ const filteredEmployees = employees.filter(emp => {
     </div>
 
   );
-
 }
 
 export default Employees;
