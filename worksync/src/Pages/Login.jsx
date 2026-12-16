@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
 import {
   Mail,
   LockKeyhole,
@@ -13,33 +14,82 @@ import {
   TrendingUp,
 } from "lucide-react";
 
+import {
+  authenticateAdmin,
+  clearAdminAuth,
+} from "../services/adminAuth";
+
+// Demo Users - Temporary
+
 const DEMO_USERS = [
-  { email: "admin@gmail.com", password: "1234", role: "admin" },
-  { email: "dispatcher@gmail.com", password: "1234", role: "dispatcher" },
-  { email: "technician@gmail.com", password: "1234", role: "technician" },
-  { email: "customer@gmail.com", password: "1234", role: "customer" },
-  { email: "customercare@gmail.com", password: "1234", role: "customer-care" },
+  {
+    email: "dispatcher@gmail.com",
+    password: "1234",
+    role: "dispatcher",
+  },
+  {
+    email: "technician@gmail.com",
+    password: "1234",
+    role: "technician",
+  },
+  {
+    email: "customer@gmail.com",
+    password: "1234",
+    role: "customer",
+  },
+  {
+    email: "customercare@gmail.com",
+    password: "1234",
+    role: "customer-care",
+  },
 ];
 
 const BRAND_FEATURES = [
-  { icon: Users, label: "Workforce Management" },
-  { icon: ClipboardCheck, label: "Field Service Coordination" },
-  { icon: Headset, label: "Customer Support Management" },
-  { icon: TrendingUp, label: "Business Growth & Analytics" },
+  {
+    icon: Users,
+    label: "Workforce Management",
+  },
+  {
+    icon: ClipboardCheck,
+    label: "Field Service Coordination",
+  },
+  {
+    icon: Headset,
+    label: "Customer Support Management",
+  },
+  {
+    icon: TrendingUp,
+    label: "Business Growth & Analytics",
+  },
 ];
 
 export default function Login() {
   const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleLogin(event) {
+  // Clear previous Admin authentication
+
+  useEffect(() => {
+    clearAdminAuth();
+  }, []);
+
+  // Login Function
+
+  async function handleLogin(event) {
     event.preventDefault();
+
+    if (loading) return;
+
     setError("");
 
     const normalizedEmail = email.trim().toLowerCase();
+
+    // Empty Field Validation
 
     if (!normalizedEmail && !password) {
       setError("Please enter email and password");
@@ -56,15 +106,50 @@ export default function Login() {
       return;
     }
 
+    // ======================================
+    // REAL ADMIN BACKEND AUTHENTICATION
+    // ======================================
+
+    if (normalizedEmail === "admin@gmail.com") {
+      setLoading(true);
+
+      try {
+        await authenticateAdmin(password);
+
+        setPassword("");
+
+        navigate("/admin", {
+          replace: true,
+        });
+      } catch (exception) {
+        setError(
+          exception.message || "Unable to sign in"
+        );
+      } finally {
+        setLoading(false);
+      }
+
+      return;
+    }
+
+    // ======================================
+    // OTHER ROLES - TEMPORARY DEMO LOGIN
+    // ======================================
+
+    clearAdminAuth();
+
     const user = DEMO_USERS.find(
       (account) =>
-        account.email === normalizedEmail && account.password === password
+        account.email === normalizedEmail &&
+        account.password === password
     );
 
     if (!user) {
       setError("Invalid email or password");
       return;
     }
+
+    // Customer Login
 
     if (user.role === "customer") {
       navigate("/customer", {
@@ -77,17 +162,28 @@ export default function Login() {
           },
         },
       });
+
       return;
     }
 
-    navigate(`/${user.role}`);
+    // Other Role Navigation
+
+    navigate(`/${user.role}`, {
+      replace: true,
+    });
   }
 
   return (
     <div className="login-page">
       <div className="brand-section">
+
         <div className="brand-identity">
-          <div className="brand-logo" aria-hidden="true">W</div>
+          <div
+            className="brand-logo"
+            aria-hidden="true"
+          >
+            W
+          </div>
 
           <div>
             <h1>WorkSync</h1>
@@ -96,7 +192,9 @@ export default function Login() {
         </div>
 
         <div className="brand-content">
-          <div className="brand-tag">UNIFIED SERVICE MANAGEMENT</div>
+          <div className="brand-tag">
+            UNIFIED SERVICE MANAGEMENT
+          </div>
 
           <h2>
             Smart Workforce.
@@ -107,20 +205,30 @@ export default function Login() {
           </h2>
 
           <p>
-            Empower your workforce, streamline field operations and deliver
-            exceptional customer service through one unified business
+            Empower your workforce, streamline field
+            operations and deliver exceptional customer
+            service through one unified business
             management platform.
           </p>
 
           <div className="brand-features">
-            {BRAND_FEATURES.map(({ icon: Icon, label }) => (
-              <div className="brand-feature" key={label}>
-                <div className="feature-icon">
-                  <Icon size={19} aria-hidden="true" />
+            {BRAND_FEATURES.map(
+              ({ icon: Icon, label }) => (
+                <div
+                  className="brand-feature"
+                  key={label}
+                >
+                  <div className="feature-icon">
+                    <Icon
+                      size={19}
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  <span>{label}</span>
                 </div>
-                <span>{label}</span>
-              </div>
-            ))}
+              )
+            )}
           </div>
         </div>
 
@@ -131,21 +239,38 @@ export default function Login() {
 
       <div className="form-section">
         <div className="login-box">
+
           <div className="login-heading">
             <div className="login-security-icon">
-              <ShieldCheck size={30} aria-hidden="true" />
+              <ShieldCheck
+                size={30}
+                aria-hidden="true"
+              />
             </div>
 
             <h2>Welcome Back</h2>
-            <p>Enter your credentials to access your workspace.</p>
+
+            <p>
+              Enter your credentials to access your
+              workspace.
+            </p>
           </div>
 
-          <form onSubmit={handleLogin} noValidate>
+          <form
+            onSubmit={handleLogin}
+            noValidate
+            aria-busy={loading}
+          >
             <div className="login-form-group">
-              <label htmlFor="login-email">Email Address</label>
+              <label htmlFor="login-email">
+                Email Address
+              </label>
 
               <div className="login-input-wrapper">
-                <Mail size={18} aria-hidden="true" />
+                <Mail
+                  size={18}
+                  aria-hidden="true"
+                />
 
                 <input
                   id="login-email"
@@ -153,6 +278,7 @@ export default function Login() {
                   placeholder="Enter your email"
                   autoComplete="username"
                   value={email}
+                  disabled={loading}
                   onChange={(event) => {
                     setEmail(event.target.value);
                     setError("");
@@ -162,17 +288,27 @@ export default function Login() {
             </div>
 
             <div className="login-form-group">
-              <label htmlFor="login-password">Password</label>
+              <label htmlFor="login-password">
+                Password
+              </label>
 
               <div className="login-input-wrapper">
-                <LockKeyhole size={18} aria-hidden="true" />
+                <LockKeyhole
+                  size={18}
+                  aria-hidden="true"
+                />
 
                 <input
                   id="login-password"
-                  type={showPassword ? "text" : "password"}
+                  type={
+                    showPassword
+                      ? "text"
+                      : "password"
+                  }
                   placeholder="Enter your password"
                   autoComplete="current-password"
                   value={password}
+                  disabled={loading}
                   onChange={(event) => {
                     setPassword(event.target.value);
                     setError("");
@@ -182,13 +318,27 @@ export default function Login() {
                 <button
                   type="button"
                   className="password-toggle"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={
+                    showPassword
+                      ? "Hide password"
+                      : "Show password"
+                  }
+                  onClick={() =>
+                    setShowPassword(
+                      (visible) => !visible
+                    )
+                  }
                 >
                   {showPassword ? (
-                    <EyeOff size={18} aria-hidden="true" />
+                    <EyeOff
+                      size={18}
+                      aria-hidden="true"
+                    />
                   ) : (
-                    <Eye size={18} aria-hidden="true" />
+                    <Eye
+                      size={18}
+                      aria-hidden="true"
+                    />
                   )}
                 </button>
               </div>
@@ -209,42 +359,71 @@ export default function Login() {
             </div>
 
             {error && (
-              <div className="login-error" role="alert">
+              <div
+                className="login-error"
+                role="alert"
+              >
                 {error}
               </div>
             )}
 
-            <button type="submit" className="login-submit-btn">
-              Sign In to Workspace
-              <ArrowRight size={18} aria-hidden="true" />
+            <button
+              type="submit"
+              className="login-submit-btn"
+              disabled={loading}
+            >
+              {loading
+                ? "Authenticating..."
+                : "Sign In to Workspace"}
+
+              <ArrowRight
+                size={18}
+                aria-hidden="true"
+              />
             </button>
           </form>
 
           <div className="login-customer-register">
             <span>New to WorkSync?</span>
-            <Link to="/customer/register">Create a Customer Account</Link>
+
+            <Link to="/customer/register">
+              Create a Customer Account
+            </Link>
           </div>
 
           <div className="login-divider" />
 
           <div className="login-support">
-            <Headset size={21} aria-hidden="true" />
+            <Headset
+              size={21}
+              aria-hidden="true"
+            />
 
             <div>
               <strong>Need assistance?</strong>
-              <p>Contact your system administrator.</p>
+
+              <p>
+                Contact your system administrator.
+              </p>
             </div>
           </div>
 
           <div className="login-footer">
-            <ShieldCheck size={15} aria-hidden="true" />
-            <span>WorkSync Enterprise Portal</span>
+            <ShieldCheck
+              size={15}
+              aria-hidden="true"
+            />
+
+            <span>
+              WorkSync Enterprise Portal
+            </span>
           </div>
         </div>
       </div>
 
       <div className="login-copyright">
-        © {new Date().getFullYear()} WorkSync. All rights reserved.
+        © {new Date().getFullYear()} WorkSync.
+        All rights reserved.
       </div>
     </div>
   );
