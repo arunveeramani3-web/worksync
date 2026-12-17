@@ -1,9 +1,15 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
-import { useState } from "react";
 import AdminSidebar from "../components/AdminSidebar";
-import ComplaintForm from "../components/ComplaintForm";
+import AdminComplaintForm from "../components/AdminComplaintForm";
 import ComplaintView from "../components/ComplaintView";
-import AssignTechnician from "../components/AssignTechnician";
+
+import {
+  API_BASE_URL,
+  getAdminAuthorization,
+  clearAdminAuth
+} from "../services/adminAuth";
 
 import {
   ClipboardList,
@@ -17,75 +23,221 @@ import {
   RefreshCw,
   PhoneCall,
   Search,
-  X,
   Eye,
-  UserPlus
+  UserPlus,
+  X
 } from "lucide-react";
+
+const statusLabels = {
+  WAITING_QUEUE: "Waiting Queue",
+  ASSIGNED: "Assigned",
+  IN_PROGRESS: "In Progress",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled"
+};
+
+const statusClasses = {
+  WAITING_QUEUE: "unassigned",
+  ASSIGNED: "assigned",
+  IN_PROGRESS: "in-progress",
+  COMPLETED: "resolved",
+  CANCELLED: "cancelled"
+};
+
+function formatJob(job) {
+
+  return {
+
+    ...job,
+
+    category: job.problemType,
+
+    technician: job.technicianName,
+
+    sourceCode: job.source,
+
+    source:
+      job.source === "CALL_CENTER"
+        ? "Phone"
+        : job.source === "ONLINE"
+          ? "Online"
+          : job.source,
+
+    statusCode: job.status,
+
+    status: statusLabels[job.status] || job.status,
+
+    city: job.location,
+
+    serviceDate: job.preferredDate,
+
+    createdAt: job.createdDate,
+
+    assignedAt: job.assignedDate,
+
+    startedAt: job.startedDate,
+
+    completedAt: job.completedDate
+
+  };
+}
 
 function Jobs() {
 
-  // STATE MANAGEMENT
+  const navigate = useNavigate();
 
   const [jobs, setJobs] = useState([]);
+
   const [search, setSearch] = useState("");
-  const [sourceFilter, setSourceFilter] = useState("All");
-  const [statusFilter, setStatusFilter] = useState("All");
 
-  const [showComplaintForm, setShowComplaintForm] = useState(false);
+  const [sourceFilter, setSourceFilter] =
+    useState("All");
 
-  const [nextTicketNumber, setNextTicketNumber] = useState(1001);
+  const [statusFilter, setStatusFilter] =
+    useState("All");
 
-  const [selectedComplaint, setSelectedComplaint] = useState(null);
-const [assignComplaint, setAssignComplaint] = useState(null);
+  const [showComplaintForm, setShowComplaintForm] =
+    useState(false);
 
-  // SAVE COMPLAINT
+  const [selectedComplaint, setSelectedComplaint] =
+    useState(null);
 
-  const handleSaveComplaint = (complaintData) => {
+  const [loading, setLoading] = useState(true);
 
-    const newComplaint = {
-      ...complaintData,
-      id: crypto.randomUUID(),
-      ticketId: `WS-${nextTicketNumber}`
+  const [error, setError] = useState("");
+
+  const [success, setSuccess] = useState("");
+
+  const [reload, setReload] = useState(0);
+
+  // Fetch Jobs From Backend
+
+  useEffect(() => {
+
+    const controller = new AbortController();
+
+    const fetchJobs = async () => {
+
+      setLoading(true);
+
+      setError("");
+
+      try {
+
+        const authorization = getAdminAuthorization();
+
+        if (!authorization) {
+
+          navigate("/", { replace: true });
+
+          return;
+        }
+
+        const response = await fetch(
+          `${API_BASE_URL}/jobs/all`,
+          {
+            method: "GET",
+
+            headers: {
+              Authorization: authorization,
+              Accept: "application/json"
+            },
+
+            credentials: "omit",
+
+            cache: "no-store",
+
+            signal: controller.signal
+          }
+        );
+
+        if (controller.signal.aborted) return;
+
+        if (response.status === 401) {
+
+          clearAdminAuth();
+
+          navigate("/", { replace: true });
+
+          return;
+        }
+
+        if (response.status === 403) {
+
+          throw new Error("Admin access denied.");
+
+        }
+
+        if (!response.ok) {
+
+          throw new Error(
+            "Unable to retrieve complaint details."
+          );
+
+        }
+
+        const data = await response.json();
+
+        if (controller.signal.aborted) return;
+
+        if (!Array.isArray(data)) {
+
+          throw new Error("Invalid job data received.");
+
+        }
+
+        setJobs(data.map(formatJob));
+
+      } catch (exception) {
+
+        if (controller.signal.aborted) return;
+
+        setJobs([]);
+
+        setError(
+          exception.message ||
+          "Unable to connect to server."
+        );
+
+      } finally {
+
+        if (!controller.signal.aborted) {
+
+          setLoading(false);
+
+        }
+
+      }
+
     };
 
-    setJobs(prev => [...prev, newComplaint]);
+    fetchJobs();
 
-    setNextTicketNumber(prev => prev + 1);
+    return () => controller.abort();
+
+  }, [navigate, reload]);
+
+  // Complaint Registration Success
+
+  const handleComplaintSaved = (savedJob) => {
 
     setShowComplaintForm(false);
 
-    setSearch("");
-    setSourceFilter("All");
-    setStatusFilter("All");
-
-    alert(
-      `Complaint Registered Successfully!\nTicket ID: ${newComplaint.ticketId}`
+    setSuccess(
+      `Complaint registered successfully! Ticket ID: ${savedJob.ticketId}`
     );
 
+    setSearch("");
+
+    setSourceFilter("All");
+
+    setStatusFilter("All");
+
+    setReload(prev => prev + 1);
+
   };
-const handleAssignTechnician = (complaintId, technicianName) => {
 
-  setJobs(prev =>
-    prev.map(job =>
-      job.id === complaintId
-        ? {
-            ...job,
-            technician: technicianName,
-            status: "Assigned",
-            assignmentMethod: "manual",
-            assignedAt: new Date().toISOString()
-          }
-        : job
-    )
-  );
-
-  setAssignComplaint(null);
-
-  alert("Technician Assigned Successfully!");
-
-};
-
-  // JOB STATISTICS
+  // Job Statistics
 
   const stats = [
 
@@ -98,91 +250,106 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
     {
       title: "Phone Complaints",
-      count: jobs.filter(job => job.source === "Phone").length,
+      count: jobs.filter(
+        job => job.sourceCode === "CALL_CENTER"
+      ).length,
       icon: Headset,
       color: "purple"
     },
 
     {
       title: "Online Complaints",
-      count: jobs.filter(job => job.source === "Online").length,
+      count: jobs.filter(
+        job => job.sourceCode === "ONLINE"
+      ).length,
       icon: Globe,
       color: "cyan"
     },
 
     {
-      title: "Unassigned Jobs",
-      count: jobs.filter(job => job.status === "Unassigned").length,
+      title: "Waiting Queue",
+      count: jobs.filter(
+        job => job.statusCode === "WAITING_QUEUE"
+      ).length,
       icon: UserRoundX,
       color: "red"
     },
 
     {
       title: "Assigned Jobs",
-      count: jobs.filter(job => job.status === "Assigned").length,
+      count: jobs.filter(
+        job => job.statusCode === "ASSIGNED"
+      ).length,
       icon: UserCheck,
       color: "blue"
     },
 
     {
       title: "In Progress",
-      count: jobs.filter(job => job.status === "In Progress").length,
+      count: jobs.filter(
+        job => job.statusCode === "IN_PROGRESS"
+      ).length,
       icon: Clock,
       color: "orange"
     },
 
     {
-      title: "Resolved Jobs",
-      count: jobs.filter(job => job.status === "Resolved").length,
+      title: "Completed Jobs",
+      count: jobs.filter(
+        job => job.statusCode === "COMPLETED"
+      ).length,
       icon: CircleCheck,
       color: "green"
     },
 
     {
       title: "Overdue Jobs",
-      count: jobs.filter(job =>
-        job.deadline &&
-        new Date(job.deadline).getTime() < Date.now() &&
-        job.status !== "Resolved"
-      ).length,
+      count: null,
       icon: AlarmClock,
       color: "red"
     },
 
     {
-      title: "Reopened Jobs",
-      count: jobs.filter(job => job.status === "Reopened").length,
+      title: "Cancelled Jobs",
+      count: jobs.filter(
+        job => job.statusCode === "CANCELLED"
+      ).length,
       icon: RefreshCw,
       color: "purple"
     }
 
   ];
 
-
-  // SEARCH AND FILTER
+  // Search and Filters
 
   const filteredJobs = jobs.filter(job => {
 
     const searchText = search.toLowerCase().trim();
 
     const matchesSearch = [
+
       job.ticketId,
       job.customerName,
-      job.category,
-      job.phone
+      job.problemType,
+      job.phone,
+      job.technicianName,
+      job.location
+
     ].some(value =>
+
       String(value || "")
         .toLowerCase()
         .includes(searchText)
+
     );
 
     const matchesSource =
       sourceFilter === "All" ||
-      job.source === sourceFilter;
+      job.sourceCode === sourceFilter;
 
     const matchesStatus =
       statusFilter === "All" ||
-      job.status === statusFilter;
+      job.statusCode === statusFilter;
 
     return (
       matchesSearch &&
@@ -192,17 +359,23 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
   });
 
-
-  // RESET FILTERS
-
   const resetFilters = () => {
 
     setSearch("");
+
     setSourceFilter("All");
+
     setStatusFilter("All");
 
   };
 
+  const refreshJobs = () => {
+
+    setSelectedComplaint(null);
+
+    setReload(prev => prev + 1);
+
+  };
 
   return (
 
@@ -212,7 +385,7 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
       <main className="admin-content">
 
-        {/* JOBS MANAGEMENT HEADER */}
+        {/* Header */}
 
         <div className="job-management-header">
 
@@ -221,35 +394,28 @@ const handleAssignTechnician = (complaintId, technicianName) => {
             <h1>Jobs Management</h1>
 
             <p>
-              Manage customer complaints and field service operations.
+              Manage customer complaints and
+              field service operations.
             </p>
 
           </div>
 
           <button
-            type="button"
-            className="register-complaint-btn"
-            onClick={() =>
-              setShowComplaintForm(prev => !prev)
-            }
-          >
-
-            {showComplaintForm
-              ? <X size={19} />
-              : <PhoneCall size={19} />
-            }
-
-            {showComplaintForm
-              ? "Close Form"
-              : "Register Complaint"
-            }
-
-          </button>
+  type="button"
+  className="register-complaint-btn"
+  onClick={() => {
+    setSuccess("");
+    setSelectedComplaint(null);
+    setShowComplaintForm(true);
+  }}
+>
+  <PhoneCall size={19} />
+  Register Complaint
+</button>
 
         </div>
 
-
-        {/* STATISTICS CARDS */}
+        {/* Statistics */}
 
         <div className="job-management-stats">
 
@@ -264,7 +430,9 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
                 <span>{item.title}</span>
 
-                <div className={`job-stat-icon ${item.color}`}>
+                <div
+                  className={`job-stat-icon ${item.color}`}
+                >
 
                   <item.icon size={23} />
 
@@ -272,7 +440,22 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
               </div>
 
-              <h2>{item.count}</h2>
+              <h2>
+
+                {loading
+                  ? "..."
+                  : error || item.count === null
+                    ? "—"
+                    : item.count
+                }
+
+              </h2>
+
+              {item.count === null && (
+
+                <small>Integration pending</small>
+
+              )}
 
             </div>
 
@@ -280,20 +463,105 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
         </div>
 
+        {/* Success Message */}
 
-        {/* COMPLAINT REGISTRATION FORM */}
+        {success && (
+
+          <div
+            role="status"
+            style={{
+              background: "#f0fdf4",
+              border: "1px solid #bbf7d0",
+              color: "#166534",
+              padding: "15px",
+              borderRadius: "10px",
+              marginBottom: "20px",
+              display: "flex",
+              alignItems: "center",
+              gap: "12px"
+            }}
+          >
+
+            <CircleCheck size={23} />
+
+            <strong style={{ flex: 1 }}>
+              {success}
+            </strong>
+
+            <button
+              type="button"
+              onClick={() => setSuccess("")}
+              aria-label="Close success message"
+              style={{
+                border: "none",
+                background: "transparent",
+                color: "inherit",
+                cursor: "pointer"
+              }}
+            >
+
+              <X size={19} />
+
+            </button>
+
+          </div>
+
+        )}
+
+        {/* Complaint Registration Form */}
 
         {showComplaintForm && (
 
-          <ComplaintForm
-            onClose={() => setShowComplaintForm(false)}
-            onSave={handleSaveComplaint}
+          <AdminComplaintForm
+
+            onClose={() =>
+              setShowComplaintForm(false)
+            }
+
+            onSaved={handleComplaintSaved}
+
           />
 
         )}
 
+        {/* Error Message */}
 
-        {/* COMPLAINT AND JOB QUEUE */}
+        {error && (
+
+          <div
+            role="alert"
+            style={{
+              padding: "15px",
+              marginBottom: "20px",
+              background: "#fef2f2",
+              border: "1px solid #fecaca",
+              borderRadius: "10px",
+              color: "#b91c1c"
+            }}
+          >
+
+            <strong>Unable to load complaints</strong>
+
+            <p>{error}</p>
+
+            <button
+              type="button"
+              className="job-reset-btn"
+              onClick={refreshJobs}
+              disabled={loading}
+            >
+
+              <RefreshCw size={16} />
+
+              Retry
+
+            </button>
+
+          </div>
+
+        )}
+
+        {/* Complaint Queue */}
 
         <div className="complaint-queue">
 
@@ -302,13 +570,13 @@ const handleAssignTechnician = (complaintId, technicianName) => {
             <h2>Complaint & Job Queue</h2>
 
             <p>
-              Monitor and manage all customer service requests.
+              Monitor and manage all customer
+              service requests.
             </p>
 
           </div>
 
-
-          {/* SEARCH AND FILTERS */}
+          {/* Search and Filters */}
 
           <div className="job-management-filters">
 
@@ -325,39 +593,59 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
             </div>
 
-
-            {/* SOURCE FILTER */}
-
             <select
               value={sourceFilter}
-              onChange={e => setSourceFilter(e.target.value)}
+              onChange={e =>
+                setSourceFilter(e.target.value)
+              }
             >
 
-              <option value="All">All Sources</option>
-              <option value="Phone">Phone Call</option>
-              <option value="Online">Online</option>
+              <option value="All">
+                All Sources
+              </option>
+
+              <option value="CALL_CENTER">
+                Phone Call
+              </option>
+
+              <option value="ONLINE">
+                Online
+              </option>
 
             </select>
-
-
-            {/* STATUS FILTER */}
 
             <select
               value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
+              onChange={e =>
+                setStatusFilter(e.target.value)
+              }
             >
 
-              <option value="All">All Status</option>
-              <option value="Unassigned">Unassigned</option>
-              <option value="Assigned">Assigned</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Resolved">Resolved</option>
-              <option value="Reopened">Reopened</option>
+              <option value="All">
+                All Status
+              </option>
+
+              <option value="WAITING_QUEUE">
+                Waiting Queue
+              </option>
+
+              <option value="ASSIGNED">
+                Assigned
+              </option>
+
+              <option value="IN_PROGRESS">
+                In Progress
+              </option>
+
+              <option value="COMPLETED">
+                Completed
+              </option>
+
+              <option value="CANCELLED">
+                Cancelled
+              </option>
 
             </select>
-
-
-            {/* RESET BUTTON */}
 
             <button
               type="button"
@@ -371,19 +659,38 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
             </button>
 
+            <button
+              type="button"
+              className="job-reset-btn"
+              onClick={refreshJobs}
+              disabled={loading}
+            >
+
+              <RefreshCw size={16} />
+
+              {loading ? "Loading..." : "Refresh"}
+
+            </button>
+
           </div>
 
+          {/* Result Count */}
 
-          {/* RESULT COUNT */}
+          <p
+            className="job-result-count"
+            role="status"
+          >
 
-          <p className="job-result-count">
-
-            Showing {filteredJobs.length} of {jobs.length} complaints
+            {loading
+              ? "Loading complaints from server..."
+              : error
+                ? "Complaint data unavailable"
+                : `Showing ${filteredJobs.length} of ${jobs.length} complaints`
+            }
 
           </p>
 
-
-          {/* COMPLAINT TABLE */}
+          {/* Complaint Table */}
 
           <div className="complaint-table-wrapper">
 
@@ -407,11 +714,55 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
               <tbody>
 
-                {filteredJobs.length === 0 ? (
+                {loading ? (
 
                   <tr>
 
-                    <td colSpan="7">
+                    <td colSpan={7}>
+
+                      <div className="job-empty-state">
+
+                        <RefreshCw size={38} />
+
+                        <h3>Loading Complaints</h3>
+
+                        <p>
+                          Retrieving data from WorkSync server.
+                        </p>
+
+                      </div>
+
+                    </td>
+
+                  </tr>
+
+                ) : error ? (
+
+                  <tr>
+
+                    <td colSpan={7}>
+
+                      <div className="job-empty-state">
+
+                        <ClipboardList size={48} />
+
+                        <h3>Unable to Load Complaints</h3>
+
+                        <p>
+                          Check backend connection and retry.
+                        </p>
+
+                      </div>
+
+                    </td>
+
+                  </tr>
+
+                ) : filteredJobs.length === 0 ? (
+
+                  <tr>
+
+                    <td colSpan={7}>
 
                       <div className="job-empty-state">
 
@@ -421,7 +772,8 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
                           {jobs.length === 0
                             ? "No complaints registered"
-                            : "No matching complaints"}
+                            : "No matching complaints"
+                          }
 
                         </h3>
 
@@ -429,7 +781,8 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
                           {jobs.length === 0
                             ? "New phone and online complaints will appear here."
-                            : "Try changing your search or filters."}
+                            : "Try changing your search or filters."
+                          }
 
                         </p>
 
@@ -449,28 +802,30 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
                       <td>{job.customerName}</td>
 
-                      <td>{job.category}</td>
+                      <td>{job.problemType}</td>
 
                       <td>
-                        {job.source === "Phone"
+
+                        {job.sourceCode === "CALL_CENTER"
                           ? "Phone Call"
-                          : job.source}
-                      </td>
+                          : job.source
+                        }
 
+                      </td>
 
                       <td>
-                        {job.technician || "Not Assigned"}
+
+                        {job.technicianName ||
+                          "Not Assigned"}
+
                       </td>
-
-
-                      {/* STATUS */}
 
                       <td>
 
                         <span
-                          className={`complaint-status ${job.status
-                            .toLowerCase()
-                            .replaceAll(" ", "-")}`}
+                          className={`complaint-status ${
+                            statusClasses[job.statusCode] || ""
+                          }`}
                         >
 
                           {job.status}
@@ -479,48 +834,44 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
                       </td>
 
+                      <td>
 
-                      {/* ACTIONS - VIEW BUTTON */}
+                        <div className="job-action-buttons">
 
-                      
-<td>
-  <div className="job-action-buttons">
+                          <button
+                            type="button"
+                            className="job-view-btn"
+                            onClick={() =>
+                              setSelectedComplaint(job)
+                            }
+                          >
 
-    <button
-      type="button"
-      className="job-view-btn"
-      onClick={() => setSelectedComplaint(job)}
-    >
-      <Eye size={17} />
-      View
-    </button>
+                            <Eye size={17} />
 
-    {(job.status === "Unassigned" ||
-      job.status === "Assigned") && (
+                            View
 
-      <button
-        type="button"
-        className={
-          job.technician
-            ? "job-reassign-btn"
-            : "job-assign-btn"
-        }
-        onClick={() => setAssignComplaint(job)}
-      >
-        {job.technician
-          ? <RefreshCw size={17} />
-          : <UserPlus size={17} />
-        }
+                          </button>
 
-        {job.technician ? "Reassign" : "Assign"}
+                          {job.statusCode === "WAITING_QUEUE" && (
 
-      </button>
+                            <button
+                              type="button"
+                              className="job-assign-btn"
+                              disabled
+                              title="Technician assignment integration pending"
+                            >
 
-    )}
+                              <UserPlus size={17} />
 
-  </div>
-</td>
+                              Assign
 
+                            </button>
+
+                          )}
+
+                        </div>
+
+                      </td>
 
                     </tr>
 
@@ -536,28 +887,22 @@ const handleAssignTechnician = (complaintId, technicianName) => {
 
         </div>
 
-
-        {/* COMPLAINT DETAILS POPUP */}
+        {/* Complaint View */}
 
         {selectedComplaint && (
 
           <ComplaintView
+
             complaint={selectedComplaint}
-            onClose={() => setSelectedComplaint(null)}
+
+            onClose={() =>
+              setSelectedComplaint(null)
+            }
+
           />
 
         )}
 
-{assignComplaint && (
-
-  <AssignTechnician
-    complaint={assignComplaint}
-    jobs={jobs}
-    onClose={() => setAssignComplaint(null)}
-    onAssign={handleAssignTechnician}
-  />
-
-)}
       </main>
 
     </div>
